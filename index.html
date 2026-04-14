@@ -1,0 +1,3838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMBAJADORES FC — Sistema de Gestión</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════════════════ -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-bg-grid"></div>
+  <div class="login-orb orb1"></div>
+  <div class="login-orb orb2"></div>
+
+  <div class="login-card">
+    <div class="login-shield" id="loginShield">
+      <i class="fas fa-shield-halved" id="loginShieldIcon"></i>
+      <img id="loginShieldImg" class="hidden" style="width:100%;height:100%;object-fit:cover;border-radius:16px;" />
+    </div>
+    <div class="login-title">EMBAJADORES</div>
+    <div class="login-subtitle">FC — Sistema de Gestión</div>
+
+    <div class="login-role-select">
+      <label class="login-label">Ingresar como</label>
+      <div class="role-buttons">
+        <button class="role-btn active" data-role="admin" onclick="selectRole('admin',this)">
+          <i class="fas fa-crown"></i> Admin
+        </button>
+        <button class="role-btn" data-role="tesorero" onclick="selectRole('tesorero',this)">
+          <i class="fas fa-coins"></i> Tesorero
+        </button>
+        <button class="role-btn" data-role="jugador" onclick="selectRole('jugador',this)">
+          <i class="fas fa-futbol"></i> Jugador
+        </button>
+      </div>
+    </div>
+
+    <div class="login-field">
+      <label class="login-label">Contraseña</label>
+      <div class="pwd-wrapper">
+        <i class="fas fa-lock pwd-icon"></i>
+        <input type="password" id="loginPassword" class="login-input" placeholder="Ingresa tu contraseña" onkeydown="if(event.key==='Enter')doLogin()" />
+        <i class="fas fa-eye pwd-toggle" onclick="togglePwd()"></i>
+      </div>
+    </div>
+
+    <div id="loginError" class="login-error hidden">
+      <i class="fas fa-triangle-exclamation"></i> Contraseña incorrecta
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">
+      <span>INGRESAR</span>
+      <i class="fas fa-arrow-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════════════════ -->
+<div id="app" class="hidden app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="club-logo" id="clubLogoBtn" title="Cambiar logo del club (solo Admin)">
+        <i class="fas fa-shield-halved" id="sidebarLogoIcon"></i>
+        <img id="sidebarLogoImg" class="hidden" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" />
+        <div class="logo-change-hint" id="logoChangeHint"><i class="fas fa-camera"></i></div>
+      </div>
+      <div>
+        <div class="club-name">EMBAJADORES</div>
+        <div class="club-sub">FC</div>
+      </div>
+      <button class="sidebar-close md:hidden" onclick="toggleSidebar()">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="userBadge" class="user-badge"></div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">PRINCIPAL</div>
+      <a class="nav-item active" onclick="navigate('dashboard')">
+        <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+      </a>
+      <a class="nav-item" onclick="navigate('plantilla')">
+        <i class="fas fa-users"></i><span>Plantilla</span>
+      </a>
+      <a class="nav-item" onclick="navigate('alineacion')">
+        <i class="fas fa-chess-board"></i><span>Alineación Táctica</span>
+      </a>
+      <a class="nav-item" onclick="navigate('calendario')">
+        <i class="fas fa-calendar-days"></i><span>Calendario</span>
+      </a>
+
+      <div class="nav-section-label" id="finNav">FINANZAS</div>
+      <a class="nav-item" id="navMensualidades" onclick="navigate('mensualidades')">
+        <i class="fas fa-money-bill-wave"></i><span>Mensualidades</span>
+      </a>
+      <a class="nav-item" id="navUniformes" onclick="navigate('uniformes')">
+        <i class="fas fa-shirt"></i><span>Uniformes</span>
+      </a>
+      <a class="nav-item" id="navTorneos" onclick="navigate('torneos')">
+        <i class="fas fa-trophy"></i><span>Torneos</span>
+      </a>
+      <a class="nav-item" id="navMovimientos" onclick="navigate('movimientos')">
+        <i class="fas fa-receipt"></i><span>Movimientos</span>
+      </a>
+
+      <div class="nav-section-label">EXTRAS</div>
+      <a class="nav-item" onclick="navigate('tienda')">
+        <i class="fas fa-store"></i><span>Tienda</span>
+      </a>
+      <a class="nav-item" onclick="navigate('aficionados')">
+        <i class="fas fa-people-group"></i><span>Aficionados</span>
+      </a>
+      <a class="nav-item" onclick="navigate('estadio')">
+        <i class="fas fa-building-columns"></i><span>Estadio y Boletas</span>
+      </a>
+      <a class="nav-item" id="navReportes" onclick="navigate('reportes')">
+        <i class="fas fa-file-invoice"></i><span>Reportes</span>
+      </a>
+
+      <div class="nav-section-label" id="navConfigLabel">SISTEMA</div>
+      <a class="nav-item" id="navConfig" onclick="openPasswordModal()">
+        <i class="fas fa-key"></i><span>Contraseñas</span>
+      </a>
+    </nav>
+
+    <button class="logout-btn" onclick="doLogout()">
+      <i class="fas fa-right-from-bracket"></i><span>Cerrar Sesión</span>
+    </button>
+  </aside>
+
+  <!-- SIDEBAR OVERLAY -->
+  <div id="sidebarOverlay" class="sidebar-overlay hidden" onclick="toggleSidebar()"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="flex items-center gap-3">
+        <button class="topbar-menu md:hidden" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div id="pageTitle" class="topbar-title">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div id="topRole" class="top-role-badge"></div>
+        <div class="topbar-time" id="topTime"></div>
+      </div>
+    </header>
+
+    <!-- PAGE SECTIONS -->
+
+    <!-- ── DASHBOARD ─────────────────────────── -->
+    <section id="sec-dashboard" class="page-section">
+      <div class="stats-grid">
+        <div class="stat-card blue-glow">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statJugadores">0</div>
+            <div class="stat-label">Jugadores</div>
+          </div>
+        </div>
+        <div class="stat-card green-glow">
+          <div class="stat-icon green"><i class="fas fa-circle-dollar-to-slot"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statIngresos">$0</div>
+            <div class="stat-label">Ingresos Totales</div>
+          </div>
+        </div>
+        <div class="stat-card red-glow">
+          <div class="stat-icon red"><i class="fas fa-hand-holding-dollar"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statDeudas">$0</div>
+            <div class="stat-label">Total Deudas</div>
+          </div>
+        </div>
+        <div class="stat-card yellow-glow">
+          <div class="stat-icon yellow"><i class="fas fa-trophy"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="statTorneos">0</div>
+            <div class="stat-label">Torneos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <span><i class="fas fa-chart-donut"></i> Estado de Pagos</span>
+          </div>
+          <canvas id="chartPagos" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span><i class="fas fa-chart-bar"></i> Ingresos vs Deudas</span>
+          </div>
+          <canvas id="chartFinanciero" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="dash-bottom-grid">
+        <div class="recent-card">
+          <div class="chart-header"><span><i class="fas fa-clock-rotate-left"></i> Últimos Movimientos</span></div>
+          <div id="dashRecentMov" class="recent-list"></div>
+        </div>
+        <div class="recent-card">
+          <div class="chart-header"><span><i class="fas fa-calendar-check"></i> Próximos Partidos</span></div>
+          <div id="dashProxPartidos" class="recent-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PLANTILLA ─────────────────────────── -->
+    <section id="sec-plantilla" class="page-section hidden">
+      <div class="section-toolbar">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchJugador" placeholder="Buscar jugador..." oninput="filterPlayers()" />
+        </div>
+        <button class="btn-primary" onclick="openPlayerModal()">
+          <i class="fas fa-plus"></i> Nuevo Jugador
+        </button>
+      </div>
+
+      <div id="playersGrid" class="players-grid"></div>
+    </section>
+
+    <!-- ── ALINEACIÓN ─────────────────────────── -->
+    <section id="sec-alineacion" class="page-section hidden">
+      <div class="section-toolbar">
+        <div class="flex gap-2 flex-wrap">
+          <select id="formationSelect" class="select-input" onchange="renderField()">
+            <option value="4-4-2">4-4-2</option>
+            <option value="4-3-3">4-3-3</option>
+            <option value="3-5-2">3-5-2</option>
+            <option value="5-3-2">5-3-2</option>
+            <option value="4-2-3-1">4-2-3-1</option>
+            <option value="3-4-3">3-4-3</option>
+          </select>
+          <button class="btn-secondary" onclick="clearLineup()"><i class="fas fa-rotate-left"></i> Limpiar</button>
+          <button class="btn-primary" onclick="saveLineupImg()"><i class="fas fa-camera"></i> Captura</button>
+        </div>
+      </div>
+
+      <div class="lineup-wrapper">
+        <div class="field-container" id="fieldContainer">
+          <div class="field-svg">
+            <div class="field-markings">
+              <div class="center-circle"></div>
+              <div class="center-dot"></div>
+              <div class="penalty-top"></div>
+              <div class="penalty-bot"></div>
+              <div class="goal-top"></div>
+              <div class="goal-bot"></div>
+            </div>
+            <div id="fieldPositions" class="field-positions"></div>
+          </div>
+        </div>
+        <div class="bench-panel">
+          <div class="bench-title"><i class="fas fa-chair"></i> Banca disponible</div>
+          <div id="benchList" class="bench-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CALENDARIO ─────────────────────────── -->
+    <section id="sec-calendario" class="page-section hidden">
+      <div class="section-toolbar">
+        <div></div>
+        <button class="btn-primary" onclick="openMatchModal()">
+          <i class="fas fa-plus"></i> Nuevo Partido
+        </button>
+      </div>
+      <div id="matchesList" class="matches-list"></div>
+    </section>
+
+    <!-- ── MENSUALIDADES ─────────────────────────── -->
+    <section id="sec-mensualidades" class="page-section hidden">
+      <div class="section-toolbar">
+        <div class="flex gap-2 flex-wrap items-center">
+          <select id="mesSelect" class="select-input" onchange="renderMensualidades()"></select>
+          <select id="anioSelect" class="select-input" onchange="renderMensualidades()"></select>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn-secondary" onclick="marcarTodosPagados()"><i class="fas fa-check-double"></i> Marcar Todos Pagados</button>
+          <button class="btn-primary" onclick="openMensualidadConfig()"><i class="fas fa-gear"></i> Valor Mensualidad</button>
+        </div>
+      </div>
+      <div class="mens-summary" id="mensSummary"></div>
+      <div id="mensualidadesList" class="mens-grid"></div>
+    </section>
+
+    <!-- ── UNIFORMES ─────────────────────────── -->
+    <section id="sec-uniformes" class="page-section hidden">
+      <div class="section-toolbar">
+        <div></div>
+        <button class="btn-primary" onclick="openUniformModal()">
+          <i class="fas fa-plus"></i> Asignar Uniforme
+        </button>
+      </div>
+      <div id="uniformesList" class="uniforms-grid"></div>
+    </section>
+
+    <!-- ── TORNEOS ─────────────────────────── -->
+    <section id="sec-torneos" class="page-section hidden">
+      <div class="section-toolbar">
+        <div></div>
+        <button class="btn-primary" onclick="openTorneoModal()">
+          <i class="fas fa-plus"></i> Crear Torneo
+        </button>
+      </div>
+      <div id="torneosList" class="torneos-grid"></div>
+    </section>
+
+    <!-- ── MOVIMIENTOS ─────────────────────────── -->
+    <section id="sec-movimientos" class="page-section hidden">
+      <div class="section-toolbar">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchMov" placeholder="Buscar movimiento..." oninput="filterMovimientos()" />
+        </div>
+        <button class="btn-primary" onclick="openMovimientoModal()">
+          <i class="fas fa-plus"></i> Registrar Movimiento
+        </button>
+      </div>
+      <div class="mov-totals" id="movTotals"></div>
+      <div id="movimientosList" class="movimientos-list"></div>
+    </section>
+
+    <!-- ── TIENDA ─────────────────────────── -->
+    <section id="sec-tienda" class="page-section hidden">
+      <div class="section-toolbar">
+        <div class="flex gap-2">
+          <button class="btn-secondary" onclick="openCartModal()">
+            <i class="fas fa-cart-shopping"></i> Carrito <span id="cartCount" class="cart-badge">0</span>
+          </button>
+        </div>
+        <button class="btn-primary" id="btnAddProduct" onclick="openProductModal()">
+          <i class="fas fa-plus"></i> Nuevo Producto
+        </button>
+      </div>
+      <div id="productosGrid" class="productos-grid"></div>
+    </section>
+
+    <!-- ── REPORTES ─────────────────────────── -->
+    <section id="sec-reportes" class="page-section hidden">
+      <div class="reportes-grid">
+        <div class="reporte-card" onclick="generateReport('deudas')">
+          <i class="fas fa-file-invoice-dollar"></i>
+          <div>Reporte de Deudas</div>
+        </div>
+        <div class="reporte-card" onclick="generateReport('pagos')">
+          <i class="fas fa-file-circle-check"></i>
+          <div>Reporte de Pagos</div>
+        </div>
+        <div class="reporte-card" onclick="generateReport('plantilla')">
+          <i class="fas fa-file-lines"></i>
+          <div>Lista de Plantilla</div>
+        </div>
+        <div class="reporte-card" onclick="generateReport('movimientos')">
+          <i class="fas fa-file-export"></i>
+          <div>Extracto Financiero</div>
+        </div>
+      </div>
+      <div id="reportOutput" class="report-output hidden"></div>
+    </section>
+
+    <!-- ── AFICIONADOS ─────────────────────────── -->
+    <section id="sec-aficionados" class="page-section hidden">
+      <div class="section-toolbar">
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchAficionado" placeholder="Buscar aficionado..." oninput="filterAficionados()" />
+        </div>
+        <button class="btn-primary" onclick="openAficionadoModal()">
+          <i class="fas fa-plus"></i> Registrar Aficionado
+        </button>
+      </div>
+      <!-- Stats rápidos -->
+      <div class="fans-stats-row" id="fansStatsRow"></div>
+      <!-- Grid de tarjetas -->
+      <div id="aficionadosGrid" class="aficionados-grid"></div>
+    </section>
+
+    <!-- ── ESTADIO Y BOLETAS ─────────────────────────── -->
+    <section id="sec-estadio" class="page-section hidden">
+      <!-- Config estadio (solo admin) -->
+      <div id="estadioConfigBar" class="estadio-config-bar">
+        <div class="estadio-config-info" id="estadioInfoBadge"></div>
+        <button class="btn-secondary" id="btnEstadioConfig" onclick="openEstadioConfigModal()">
+          <i class="fas fa-gear"></i> Configurar Estadio
+        </button>
+      </div>
+
+      <!-- Partido próximo (hero) -->
+      <div id="nextMatchHero" class="next-match-hero"></div>
+
+      <!-- Zonas y boletas -->
+      <div id="zonasGrid" class="zonas-grid"></div>
+
+      <!-- Boletas vendidas (admin/tesorero) -->
+      <div id="boletasVendidasSection" class="boletas-vendidas-section">
+        <div class="chart-header" style="margin-bottom:14px;">
+          <span><i class="fas fa-ticket"></i> Boletas Vendidas</span>
+          <button class="btn-secondary text-xs py-1 px-3 ml-auto" onclick="exportBoletasPDF()">
+            <i class="fas fa-file-export"></i> Exportar
+          </button>
+        </div>
+        <div id="boletasVendidasList" class="boletas-vendidas-list"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════════ -->
+
+<!-- Player Modal -->
+<div id="playerModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'playerModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="playerModalTitle">Nuevo Jugador</span>
+      <button onclick="closeModal('playerModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre completo *</label>
+          <input type="text" id="pNombre" class="form-input" placeholder="Nombre del jugador" />
+        </div>
+        <div class="form-group">
+          <label>Número de camiseta</label>
+          <input type="number" id="pNumero" class="form-input" placeholder="Ej: 10" min="1" max="99" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Posición</label>
+          <select id="pPosicion" class="form-input">
+            <option value="Portero">Portero</option>
+            <option value="Defensa Central">Defensa Central</option>
+            <option value="Lateral Derecho">Lateral Derecho</option>
+            <option value="Lateral Izquierdo">Lateral Izquierdo</option>
+            <option value="Mediocampista">Mediocampista</option>
+            <option value="Extremo Derecho">Extremo Derecho</option>
+            <option value="Extremo Izquierdo">Extremo Izquierdo</option>
+            <option value="Delantero">Delantero</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Edad</label>
+          <input type="number" id="pEdad" class="form-input" placeholder="Ej: 22" min="14" max="50" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="pTelefono" class="form-input" placeholder="Número de contacto" />
+        </div>
+        <div class="form-group">
+          <label>Pie dominante</label>
+          <select id="pPie" class="form-input">
+            <option value="Derecho">Derecho</option>
+            <option value="Izquierdo">Izquierdo</option>
+            <option value="Ambos">Ambos</option>
+          </select>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div class="stats-section-title">📊 Estadísticas</div>
+      <div class="stats-inputs-grid">
+        <div class="form-group"><label>Ritmo</label><input type="number" id="stRitmo" class="form-input" value="70" min="1" max="99"/></div>
+        <div class="form-group"><label>Tiro</label><input type="number" id="stTiro" class="form-input" value="70" min="1" max="99"/></div>
+        <div class="form-group"><label>Pase</label><input type="number" id="stPase" class="form-input" value="70" min="1" max="99"/></div>
+        <div class="form-group"><label>Regate</label><input type="number" id="stRegate" class="form-input" value="70" min="1" max="99"/></div>
+        <div class="form-group"><label>Defensa</label><input type="number" id="stDefensa" class="form-input" value="70" min="1" max="99"/></div>
+        <div class="form-group"><label>Físico</label><input type="number" id="stFisico" class="form-input" value="70" min="1" max="99"/></div>
+      </div>
+      <div class="form-group mt-3">
+        <label>Foto del jugador</label>
+        <div class="photo-upload" onclick="document.getElementById('pFoto').click()">
+          <img id="pFotoPreview" class="photo-preview hidden" />
+          <div id="photoPlaceholder">
+            <i class="fas fa-camera fa-2x"></i>
+            <div>Haz clic para subir foto</div>
+          </div>
+        </div>
+        <input type="file" id="pFoto" accept="image/*" class="hidden" onchange="previewPhoto(this)" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('playerModal')">Cancelar</button>
+      <button class="btn-primary" onclick="savePlayer()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Player Detail Modal -->
+<div id="playerDetailModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'playerDetailModal')">
+  <div class="modal-box modal-large">
+    <div class="modal-header">
+      <span>Ficha de Jugador</span>
+      <button onclick="closeModal('playerDetailModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="playerDetailContent" class="modal-body"></div>
+  </div>
+</div>
+
+<!-- Match Modal -->
+<div id="matchModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'matchModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Nuevo Partido</span>
+      <button onclick="closeModal('matchModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Rival *</label><input type="text" id="mRival" class="form-input" placeholder="Nombre del equipo rival"/></div>
+        <div class="form-group"><label>Fecha *</label><input type="date" id="mFecha" class="form-input"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Hora</label><input type="time" id="mHora" class="form-input"/></div>
+        <div class="form-group"><label>Lugar</label><input type="text" id="mLugar" class="form-input" placeholder="Estadio / cancha"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Tipo</label>
+          <select id="mTipo" class="form-input">
+            <option value="Liga">Liga</option>
+            <option value="Copa">Copa</option>
+            <option value="Torneo">Torneo</option>
+            <option value="Amistoso">Amistoso</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Condición</label>
+          <select id="mCondicion" class="form-input">
+            <option value="Local">Local</option>
+            <option value="Visitante">Visitante</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" id="resultRow">
+        <div class="form-group"><label>Goles nuestros</label><input type="number" id="mGolProp" class="form-input" min="0" value=""/></div>
+        <div class="form-group"><label>Goles rival</label><input type="number" id="mGolRival" class="form-input" min="0" value=""/></div>
+      </div>
+      <div class="form-group"><label>Notas</label><textarea id="mNotas" class="form-input" rows="2" placeholder="Observaciones del partido..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('matchModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveMatch()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mensualidad Config Modal -->
+<div id="mensConfigModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'mensConfigModal')">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-header">
+      <span>Valor de Mensualidad</span>
+      <button onclick="closeModal('mensConfigModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Valor mensual ($)</label>
+        <input type="number" id="mensValor" class="form-input" placeholder="Ej: 50000" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('mensConfigModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveMensConfig()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Uniform Modal -->
+<div id="uniformModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'uniformModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Asignar Uniforme</span>
+      <button onclick="closeModal('uniformModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Jugador *</label>
+          <select id="uJugador" class="form-input"></select>
+        </div>
+        <div class="form-group"><label>Prenda *</label>
+          <select id="uPrenda" class="form-input">
+            <option value="Camiseta Local">Camiseta Local</option>
+            <option value="Camiseta Visitante">Camiseta Visitante</option>
+            <option value="Pantaloneta">Pantaloneta</option>
+            <option value="Medias">Medias</option>
+            <option value="Kit Completo">Kit Completo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Talla</label>
+          <select id="uTalla" class="form-input">
+            <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Valor ($)</label>
+          <input type="number" id="uValor" class="form-input" placeholder="Costo del uniforme"/>
+        </div>
+      </div>
+      <div class="form-group"><label>Estado de pago</label>
+        <select id="uEstado" class="form-input">
+          <option value="pendiente">Pendiente</option>
+          <option value="pagado">Pagado</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('uniformModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveUniform()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Torneo Modal -->
+<div id="torneoModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'torneoModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Crear Torneo</span>
+      <button onclick="closeModal('torneoModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Nombre del torneo *</label><input type="text" id="tNombre" class="form-input" placeholder="Nombre del torneo"/></div>
+        <div class="form-group"><label>Valor por jugador ($) *</label><input type="number" id="tValor" class="form-input" placeholder="Cuota de inscripción"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Fecha inicio</label><input type="date" id="tFechaInicio" class="form-input"/></div>
+        <div class="form-group"><label>Fecha fin</label><input type="date" id="tFechaFin" class="form-input"/></div>
+      </div>
+      <div class="form-group"><label>Descripción</label><textarea id="tDesc" class="form-input" rows="2" placeholder="Detalles del torneo..."></textarea></div>
+      <div class="apply-all-notice">
+        <i class="fas fa-bolt"></i>
+        <span>Al guardar, puedes aplicar la deuda automáticamente a toda la plantilla.</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('torneoModal')">Cancelar</button>
+      <button class="btn-secondary" onclick="saveTorneo(false)"><i class="fas fa-save"></i> Solo Guardar</button>
+      <button class="btn-primary" onclick="saveTorneo(true)"><i class="fas fa-bolt"></i> Guardar y Aplicar a Todos</button>
+    </div>
+  </div>
+</div>
+
+<!-- Movimiento Modal -->
+<div id="movimientoModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'movimientoModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Registrar Movimiento</span>
+      <button onclick="closeModal('movimientoModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Tipo</label>
+          <select id="movTipo" class="form-input">
+            <option value="ingreso">Ingreso</option>
+            <option value="egreso">Egreso</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Monto ($) *</label><input type="number" id="movMonto" class="form-input" placeholder="Valor"/></div>
+      </div>
+      <div class="form-group"><label>Concepto *</label><input type="text" id="movConcepto" class="form-input" placeholder="Descripción del movimiento"/></div>
+      <div class="form-row">
+        <div class="form-group"><label>Fecha</label><input type="date" id="movFecha" class="form-input"/></div>
+        <div class="form-group"><label>Relacionado con</label><input type="text" id="movRelacion" class="form-input" placeholder="Jugador / Torneo / Otro"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('movimientoModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveMovimiento()"><i class="fas fa-save"></i> Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal -->
+<div id="productModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'productModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Nuevo Producto</span>
+      <button onclick="closeModal('productModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Nombre *</label><input type="text" id="prodNombre" class="form-input" placeholder="Nombre del producto"/></div>
+        <div class="form-group"><label>Precio ($) *</label><input type="number" id="prodPrecio" class="form-input" placeholder="Precio de venta"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Categoría</label>
+          <select id="prodCategoria" class="form-input">
+            <option value="Camisetas">Camisetas</option>
+            <option value="Accesorios">Accesorios</option>
+            <option value="Equipamiento">Equipamiento</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Stock</label><input type="number" id="prodStock" class="form-input" placeholder="Cantidad disponible" value="10"/></div>
+      </div>
+      <div class="form-group"><label>Descripción</label><textarea id="prodDesc" class="form-input" rows="2" placeholder="Descripción del producto..."></textarea></div>
+      <div class="form-group">
+        <label>Imagen del producto</label>
+        <div class="photo-upload" onclick="document.getElementById('prodImg').click()">
+          <img id="prodImgPreview" class="photo-preview hidden" />
+          <div id="prodImgPlaceholder"><i class="fas fa-image fa-2x"></i><div>Subir imagen</div></div>
+        </div>
+        <input type="file" id="prodImg" accept="image/*" class="hidden" onchange="previewProdImg(this)" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('productModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveProduct()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'cartModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span><i class="fas fa-cart-shopping"></i> Carrito de Compras</span>
+      <button onclick="closeModal('cartModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="cartItems" class="cart-items-list"></div>
+      <div id="cartTotal" class="cart-total"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="clearCart()"><i class="fas fa-trash"></i> Vaciar</button>
+      <button class="btn-primary" onclick="checkoutCart()"><i class="fas fa-money-bill-wave"></i> Finalizar Compra</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Modal -->
+<div id="reportModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'reportModal')">
+  <div class="modal-box modal-large">
+    <div class="modal-header">
+      <span id="reportModalTitle">Reporte</span>
+      <button onclick="closeModal('reportModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="reportModalContent"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('reportModal')">Cerrar</button>
+      <button class="btn-primary" onclick="printReport()"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: CONTRASEÑAS ════ -->
+<div id="passwordModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'passwordModal')">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-header">
+      <span><i class="fas fa-key"></i> &nbsp;Cambiar Contraseñas</span>
+      <button onclick="closeModal('passwordModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="pwd-change-notice">
+        <i class="fas fa-shield-halved"></i>
+        Solo el <strong>Administrador</strong> puede cambiar las contraseñas del sistema.
+      </div>
+      <!-- Admin -->
+      <div class="pwd-role-block">
+        <div class="pwd-role-label"><i class="fas fa-crown text-yellow-400"></i> Administrador</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nueva contraseña</label>
+            <input type="password" id="pwdAdmin" class="form-input" placeholder="Mínimo 6 caracteres" />
+          </div>
+          <div class="form-group">
+            <label>Confirmar</label>
+            <input type="password" id="pwdAdminC" class="form-input" placeholder="Repetir contraseña" />
+          </div>
+        </div>
+      </div>
+      <!-- Tesorero -->
+      <div class="pwd-role-block">
+        <div class="pwd-role-label"><i class="fas fa-coins text-blue-400"></i> Tesorero</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nueva contraseña</label>
+            <input type="password" id="pwdTesorero" class="form-input" placeholder="Mínimo 6 caracteres" />
+          </div>
+          <div class="form-group">
+            <label>Confirmar</label>
+            <input type="password" id="pwdTesoreroC" class="form-input" placeholder="Repetir contraseña" />
+          </div>
+        </div>
+      </div>
+      <!-- Jugador -->
+      <div class="pwd-role-block">
+        <div class="pwd-role-label"><i class="fas fa-futbol text-green-400"></i> Jugador</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nueva contraseña</label>
+            <input type="password" id="pwdJugador" class="form-input" placeholder="Mínimo 6 caracteres" />
+          </div>
+          <div class="form-group">
+            <label>Confirmar</label>
+            <input type="password" id="pwdJugadorC" class="form-input" placeholder="Repetir contraseña" />
+          </div>
+        </div>
+      </div>
+      <div class="pwd-hint">Deja en blanco los campos que no quieras cambiar.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('passwordModal')">Cancelar</button>
+      <button class="btn-primary" onclick="savePasswords()"><i class="fas fa-save"></i> Guardar Cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: NUEVO AFICIONADO ════ -->
+<div id="aficionadoModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'aficionadoModal')">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-header">
+      <span id="aficionadoModalTitle"><i class="fas fa-person"></i> &nbsp;Registrar Aficionado</span>
+      <button onclick="closeModal('aficionadoModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre completo *</label>
+          <input type="text" id="afNombre" class="form-input" placeholder="Nombre del aficionado" />
+        </div>
+        <div class="form-group">
+          <label>Documento de identidad</label>
+          <input type="text" id="afDocumento" class="form-input" placeholder="Cédula / ID" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="afTelefono" class="form-input" placeholder="Número de contacto" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="afEmail" class="form-input" placeholder="correo@ejemplo.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ciudad</label>
+          <input type="text" id="afCiudad" class="form-input" placeholder="Ciudad de residencia" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de membresía</label>
+          <select id="afMembresia" class="form-input">
+            <option value="General">General</option>
+            <option value="VIP">VIP</option>
+            <option value="Socio">Socio del Club</option>
+            <option value="Palco">Palco</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Foto del aficionado</label>
+        <div class="photo-upload" onclick="document.getElementById('afFotoInput').click()">
+          <img id="afFotoPreview" class="photo-preview hidden" />
+          <div id="afPhotoPlaceholder"><i class="fas fa-camera fa-2x"></i><div>Haz clic para subir foto</div></div>
+        </div>
+        <input type="file" id="afFotoInput" accept="image/*" class="hidden" onchange="previewAfFoto(this)" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('aficionadoModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveAficionado()"><i class="fas fa-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: CONFIGURAR ESTADIO ════ -->
+<div id="estadioConfigModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'estadioConfigModal')">
+  <div class="modal-box" style="max-width:500px">
+    <div class="modal-header">
+      <span><i class="fas fa-building-columns"></i> &nbsp;Configurar Estadio</span>
+      <button onclick="closeModal('estadioConfigModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre del estadio *</label>
+          <input type="text" id="estNombre" class="form-input" placeholder="Estadio Municipal..." />
+        </div>
+        <div class="form-group">
+          <label>Capacidad total</label>
+          <input type="number" id="estCapacidad" class="form-input" placeholder="Ej: 5000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" id="estDireccion" class="form-input" placeholder="Dirección del estadio" />
+      </div>
+      <div class="stats-section-title">🎫 Zonas y Precios de Boletas</div>
+      <div id="zonasConfig" class="zonas-config-list"></div>
+      <button class="btn-secondary mt-3" onclick="addZonaConfig()">
+        <i class="fas fa-plus"></i> Agregar zona
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('estadioConfigModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveEstadioConfig()"><i class="fas fa-save"></i> Guardar Estadio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: COMPRAR BOLETA ════ -->
+<div id="boletaModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'boletaModal')">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-header">
+      <span><i class="fas fa-ticket"></i> &nbsp;Comprar Boleta</span>
+      <button onclick="closeModal('boletaModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div id="boletaMatchInfo" class="boleta-match-info"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre del comprador *</label>
+          <input type="text" id="bolNombre" class="form-input" placeholder="Nombre completo" />
+        </div>
+        <div class="form-group">
+          <label>Documento</label>
+          <input type="text" id="bolDocumento" class="form-input" placeholder="Cédula / ID" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Zona *</label>
+          <select id="bolZona" class="form-input" onchange="updateBoletaTotal()"></select>
+        </div>
+        <div class="form-group">
+          <label>Cantidad</label>
+          <input type="number" id="bolCantidad" class="form-input" value="1" min="1" max="20" oninput="updateBoletaTotal()" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Teléfono / Email (opcional)</label>
+        <input type="text" id="bolContacto" class="form-input" placeholder="Para enviar comprobante" />
+      </div>
+      <div id="boletaTotalBox" class="boleta-total-box"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal('boletaModal')">Cancelar</button>
+      <button class="btn-primary" onclick="confirmarCompraBoleta()">
+        <i class="fas fa-money-bill-wave"></i> Confirmar Compra
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGO FILE INPUT (oculto) -->
+<input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoFile(this)" />
+
+<!-- LOGO MODAL -->
+<div id="logoModal" class="modal-overlay hidden" onclick="closeModalOutside(event,'logoModal')">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <span><i class="fas fa-image"></i> &nbsp;Logo del Club</span>
+      <button onclick="closeModal('logoModal')"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Preview actual -->
+      <div class="logo-modal-preview" id="logoModalPreview">
+        <i class="fas fa-shield-halved fa-4x text-blue-500 opacity-40" id="logoPreviewIcon"></i>
+        <img id="logoPreviewImg" class="hidden" style="max-height:160px;max-width:100%;object-fit:contain;border-radius:12px;" />
+      </div>
+
+      <!-- Zona de upload -->
+      <div class="logo-drop-zone" id="logoDropZone"
+           onclick="document.getElementById('logoFileInput').click()"
+           ondragover="event.preventDefault();this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="handleLogoDrop(event)">
+        <i class="fas fa-cloud-arrow-up fa-2x"></i>
+        <div class="font-bold mt-2">Haz clic o arrastra tu imagen aquí</div>
+        <div class="text-xs mt-1" style="color:var(--muted)">PNG, JPG, SVG, WEBP — Recomendado: 200×200 px</div>
+      </div>
+
+      <div class="logo-modal-actions">
+        <button class="btn-secondary" onclick="resetLogo()">
+          <i class="fas fa-rotate-left"></i> Restaurar por defecto
+        </button>
+        <button class="btn-primary" id="btnSaveLogo" disabled onclick="saveLogo()">
+          <i class="fas fa-save"></i> Guardar Logo
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ════════════════════════════════════════════════════
+     CSS
+════════════════════════════════════════════════════ -->
+<style>
+/* ── GLOBALS ─────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:      #050508;
+  --bg2:     #0a0a12;
+  --bg3:     #0f0f1a;
+  --card:    #10101e;
+  --card2:   #14142a;
+  --blue:    #0050ff;
+  --blue2:   #1a6aff;
+  --blue3:   #4d8aff;
+  --border:  rgba(0,80,255,0.18);
+  --border2: rgba(255,255,255,0.07);
+  --text:    #e8e8f0;
+  --muted:   #6b7280;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --yellow:  #eab308;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Exo 2', sans-serif; min-height: 100vh; overflow-x: hidden; }
+::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 4px; }
+
+/* ── LOGIN ─────────────────────────── */
+.login-screen {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100; transition: opacity 0.4s;
+}
+.login-bg-grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(0,80,255,0.06) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,80,255,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.login-orb { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+.orb1 { width:400px; height:400px; background:rgba(0,80,255,0.15); top:-100px; right:-100px; }
+.orb2 { width:300px; height:300px; background:rgba(0,160,255,0.1); bottom:-80px; left:-80px; }
+
+.login-card {
+  position: relative; z-index: 2;
+  background: rgba(10,10,20,0.9);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px 36px;
+  width: 100%; max-width: 420px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 60px rgba(0,80,255,0.15), 0 20px 60px rgba(0,0,0,0.6);
+  animation: slideUp 0.5s ease;
+}
+@keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+.login-shield {
+  width: 64px; height: 64px; background: linear-gradient(135deg,var(--blue),var(--blue3));
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: #fff; margin: 0 auto 16px; box-shadow: 0 0 30px rgba(0,80,255,0.5);
+}
+.login-title { font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:900; text-align:center; color:#fff; letter-spacing:4px; }
+.login-subtitle { text-align:center; color:var(--muted); font-size:0.85rem; margin-bottom:28px; }
+.login-label { display:block; font-size:0.78rem; color:var(--blue3); text-transform:uppercase; letter-spacing:1.5px; font-weight:600; margin-bottom:8px; }
+
+.role-buttons { display:flex; gap:8px; margin-bottom:20px; }
+.role-btn {
+  flex:1; padding:10px 6px; border-radius:10px; border:1px solid var(--border2);
+  background:var(--bg3); color:var(--muted); font-family:'Exo 2',sans-serif;
+  font-size:0.82rem; cursor:pointer; transition:all 0.2s; display:flex; flex-direction:column;
+  align-items:center; gap:4px;
+}
+.role-btn.active { border-color:var(--blue); background:rgba(0,80,255,0.15); color:white; box-shadow:0 0 16px rgba(0,80,255,0.3); }
+.role-btn:hover { border-color:var(--blue2); color:white; }
+
+.pwd-wrapper { position:relative; }
+.pwd-icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); }
+.pwd-toggle { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--muted); cursor:pointer; }
+.login-input {
+  width:100%; padding:12px 38px; background:var(--bg3); border:1px solid var(--border2);
+  border-radius:10px; color:#fff; font-family:'Exo 2',sans-serif; font-size:0.95rem;
+  transition:border-color 0.2s; outline:none;
+}
+.login-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,80,255,0.15); }
+.login-error { display:flex; align-items:center; gap:8px; color:var(--red); font-size:0.83rem; margin:8px 0; }
+.login-btn {
+  width:100%; padding:14px; margin-top:20px; background:linear-gradient(135deg,var(--blue),var(--blue2));
+  border:none; border-radius:12px; color:#fff; font-family:'Orbitron',monospace;
+  font-size:0.9rem; font-weight:700; letter-spacing:2px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  transition:all 0.2s; box-shadow:0 4px 20px rgba(0,80,255,0.4);
+}
+.login-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,80,255,0.5); }
+.login-hint { text-align:center; color:var(--muted); font-size:0.72rem; margin-top:16px; }
+.login-hint code { background:rgba(255,255,255,0.07); padding:2px 6px; border-radius:4px; color:var(--blue3); }
+
+/* ── APP LAYOUT ─────────────────────────── */
+.app-wrapper { display:flex; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 250px; min-height:100vh; background:var(--bg2);
+  border-right: 1px solid var(--border2);
+  display:flex; flex-direction:column; flex-shrink:0;
+  position: sticky; top:0; height:100vh; overflow-y:auto;
+  transition: transform 0.3s; z-index:50;
+}
+@media(max-width:767px){
+  .sidebar { position:fixed; left:0; top:0; transform:translateX(-100%); }
+  .sidebar:not(.-translate-x-full) { transform:translateX(0); }
+}
+.sidebar-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:49; backdrop-filter:blur(2px); }
+
+.sidebar-header {
+  display:flex; align-items:center; gap:10px;
+  padding:20px 16px; border-bottom:1px solid var(--border2);
+}
+.club-logo {
+  width:40px; height:40px; background:linear-gradient(135deg,var(--blue),var(--blue2));
+  border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0; box-shadow:0 0 16px rgba(0,80,255,0.4);
+}
+.club-name { font-family:'Orbitron',monospace; font-size:0.85rem; font-weight:900; color:#fff; letter-spacing:2px; }
+.club-sub { font-size:0.7rem; color:var(--blue3); font-weight:600; letter-spacing:3px; }
+.sidebar-close { margin-left:auto; background:none; border:none; color:var(--muted); cursor:pointer; font-size:1.1rem; }
+
+.user-badge { padding:12px 16px; border-bottom:1px solid var(--border2); }
+.user-badge-inner { display:flex; align-items:center; gap:8px; color:var(--blue3); font-size:0.82rem; font-weight:600; }
+
+.sidebar-nav { flex:1; padding:12px 10px; overflow-y:auto; }
+.nav-section-label { font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:2px; font-weight:700; padding:10px 8px 4px; }
+.nav-item {
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border-radius:10px; color:var(--muted); font-size:0.88rem; font-weight:500;
+  cursor:pointer; transition:all 0.2s; margin-bottom:2px; text-decoration:none;
+}
+.nav-item:hover { background:rgba(0,80,255,0.1); color:#fff; }
+.nav-item.active { background:rgba(0,80,255,0.2); color:#fff; border-left:3px solid var(--blue); padding-left:9px; }
+.nav-item i { width:18px; text-align:center; font-size:0.9rem; }
+.logout-btn {
+  display:flex; align-items:center; gap:10px; padding:14px 16px;
+  border-top:1px solid var(--border2); background:none; border-left:none; border-right:none; border-bottom:none;
+  color:var(--muted); font-family:'Exo 2',sans-serif; font-size:0.88rem; cursor:pointer;
+  transition:all 0.2s; width:100%;
+}
+.logout-btn:hover { color:var(--red); }
+
+/* TOPBAR */
+.topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; border-bottom:1px solid var(--border2);
+  background:rgba(10,10,20,0.8); backdrop-filter:blur(10px);
+  position:sticky; top:0; z-index:40;
+}
+.topbar-menu { background:none; border:none; color:var(--text); font-size:1.2rem; cursor:pointer; padding:4px; }
+.topbar-title { font-family:'Rajdhani',sans-serif; font-size:1.25rem; font-weight:700; color:#fff; }
+.topbar-right { display:flex; align-items:center; gap:14px; }
+.top-role-badge { background:rgba(0,80,255,0.2); border:1px solid var(--border); color:var(--blue3); font-size:0.78rem; padding:4px 12px; border-radius:20px; font-weight:600; }
+.topbar-time { font-family:'Orbitron',monospace; font-size:0.85rem; color:var(--muted); }
+
+/* MAIN */
+.main-content { flex:1; min-width:0; overflow-x:hidden; }
+.page-section { padding:20px; animation:fadeIn 0.3s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation:fadeIn 0.3s ease; }
+
+/* ── STAT CARDS ─────────────────────────── */
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+.stat-card {
+  background:var(--card); border:1px solid var(--border2); border-radius:16px;
+  padding:20px; display:flex; align-items:center; gap:16px;
+  transition:transform 0.2s; cursor:default;
+}
+.stat-card:hover { transform:translateY(-3px); }
+.stat-icon { width:52px; height:52px; background:rgba(0,80,255,0.15); border-radius:14px;
+  display:flex; align-items:center; justify-content:center; font-size:1.4rem; color:var(--blue3); }
+.stat-icon.green { background:rgba(34,197,94,0.15); color:var(--green); }
+.stat-icon.red { background:rgba(239,68,68,0.15); color:var(--red); }
+.stat-icon.yellow { background:rgba(234,179,8,0.15); color:var(--yellow); }
+.stat-value { font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:700; color:#fff; }
+.stat-label { font-size:0.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+
+.blue-glow  { box-shadow:0 0 20px rgba(0,80,255,0.1); }
+.green-glow { box-shadow:0 0 20px rgba(34,197,94,0.1); }
+.red-glow   { box-shadow:0 0 20px rgba(239,68,68,0.1); }
+.yellow-glow{ box-shadow:0 0 20px rgba(234,179,8,0.1); }
+
+/* ── CHARTS ─────────────────────────── */
+.charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+@media(max-width:700px){ .charts-grid{grid-template-columns:1fr;} }
+.chart-card { background:var(--card); border:1px solid var(--border2); border-radius:16px; padding:20px; }
+.chart-header { font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:700; color:var(--blue3); margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.chart-header i { color:var(--blue); }
+
+.dash-bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media(max-width:700px){ .dash-bottom-grid{grid-template-columns:1fr;} }
+.recent-card { background:var(--card); border:1px solid var(--border2); border-radius:16px; padding:20px; }
+.recent-list { display:flex; flex-direction:column; gap:8px; }
+.recent-item { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; background:var(--bg3); border-radius:8px; }
+.recent-label { font-size:0.85rem; color:var(--text); }
+.recent-val { font-size:0.85rem; font-weight:600; }
+.mov-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.mov-dot.green { background:var(--green); }
+.mov-dot.red { background:var(--red); }
+.match-type-badge { background:rgba(0,80,255,0.2); color:var(--blue3); font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:600; }
+.empty-state { padding:30px; text-align:center; color:var(--muted); font-size:0.88rem; }
+
+/* ── TOOLBAR ─────────────────────────── */
+.section-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+.search-box { display:flex; align-items:center; gap:8px; background:var(--card); border:1px solid var(--border2); border-radius:10px; padding:8px 14px; flex:1; max-width:300px; }
+.search-box i { color:var(--muted); }
+.search-box input { background:none; border:none; outline:none; color:#fff; font-family:'Exo 2',sans-serif; font-size:0.88rem; width:100%; }
+
+/* ── BUTTONS ─────────────────────────── */
+.btn-primary {
+  background:linear-gradient(135deg,var(--blue),var(--blue2)); color:#fff;
+  padding:9px 18px; border-radius:10px; border:none; font-family:'Exo 2',sans-serif;
+  font-weight:600; font-size:0.85rem; cursor:pointer; display:flex; align-items:center;
+  gap:7px; transition:all 0.2s; white-space:nowrap;
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,80,255,0.4); }
+.btn-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+.btn-secondary {
+  background:var(--card2); color:var(--text); padding:9px 18px; border-radius:10px;
+  border:1px solid var(--border2); font-family:'Exo 2',sans-serif; font-weight:600;
+  font-size:0.85rem; cursor:pointer; display:flex; align-items:center; gap:7px;
+  transition:all 0.2s; white-space:nowrap;
+}
+.btn-secondary:hover { border-color:var(--blue2); color:white; background:rgba(0,80,255,0.1); }
+.btn-cancel { background:transparent; color:var(--muted); padding:9px 18px; border-radius:10px; border:1px solid var(--border2); font-family:'Exo 2',sans-serif; font-size:0.85rem; cursor:pointer; transition:all 0.2s; }
+.btn-cancel:hover { color:#fff; border-color:rgba(255,255,255,0.2); }
+.del-btn { background:rgba(239,68,68,0.1); color:var(--red); border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:0.8rem; transition:all 0.2s; }
+.del-btn:hover { background:rgba(239,68,68,0.25); }
+.pay-btn { background:rgba(34,197,94,0.1)!important; color:var(--green)!important; border-color:rgba(34,197,94,0.2)!important; }
+.unpay-btn { background:rgba(239,68,68,0.1)!important; color:var(--red)!important; border-color:rgba(239,68,68,0.2)!important; }
+
+/* ── PLAYERS ─────────────────────────── */
+.players-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:16px; }
+.player-card {
+  background:var(--card); border:1px solid var(--border2); border-radius:16px;
+  padding:0 0 16px; cursor:pointer; transition:all 0.25s; overflow:hidden; position:relative;
+}
+.player-card:hover { transform:translateY(-5px); border-color:var(--blue); box-shadow:0 8px 32px rgba(0,80,255,0.2); }
+.player-card-header { display:flex; justify-content:space-between; align-items:center; padding:10px 12px 0; }
+.player-card-num { font-family:'Orbitron',monospace; font-size:1.2rem; font-weight:900; color:var(--blue3); }
+.player-card-actions { display:flex; gap:4px; }
+.player-card-actions button { background:none; border:none; color:var(--muted); cursor:pointer; padding:4px 6px; border-radius:6px; transition:color 0.2s; }
+.player-card-actions button:hover { color:#fff; }
+.player-card-actions .del-btn { background:none; border:none; padding:4px 6px; }
+.player-card-img { width:80px; height:80px; border-radius:50%; margin:8px auto; overflow:hidden; background:rgba(0,80,255,0.1); display:flex; align-items:center; justify-content:center; border:2px solid var(--border); font-size:2.5rem; color:var(--blue3); }
+.player-card-img img { width:100%; height:100%; object-fit:cover; }
+.player-card-name { text-align:center; font-weight:700; font-size:0.9rem; color:#fff; padding:4px 12px; }
+.player-card-pos { text-align:center; font-size:0.75rem; color:var(--blue3); margin-bottom:10px; }
+.player-card-stats { display:flex; justify-content:center; gap:10px; padding:0 10px; }
+.mini-stat { text-align:center; }
+.mini-stat span { display:block; font-family:'Orbitron',monospace; font-size:0.9rem; font-weight:700; color:#fff; }
+.mini-stat label { font-size:0.6rem; color:var(--muted); text-transform:uppercase; }
+
+/* PLAYER DETAIL */
+.player-detail-layout { display:flex; gap:24px; flex-wrap:wrap; }
+.player-detail-left { display:flex; flex-direction:column; align-items:center; min-width:200px; }
+.player-detail-photo { width:120px; height:120px; border-radius:50%; overflow:hidden; background:rgba(0,80,255,0.1); display:flex; align-items:center; justify-content:center; border:3px solid var(--blue); margin-bottom:12px; }
+.player-detail-photo img { width:100%; height:100%; object-fit:cover; }
+.player-detail-overall { font-family:'Orbitron',monospace; font-size:3rem; font-weight:900; line-height:1; }
+.player-detail-name { font-family:'Rajdhani',sans-serif; font-size:1.4rem; font-weight:700; color:#fff; text-align:center; margin-top:8px; }
+.player-detail-info { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px; }
+.info-chip { background:rgba(0,80,255,0.15); border:1px solid var(--border); color:var(--blue3); font-size:0.78rem; padding:3px 10px; border-radius:20px; font-weight:600; }
+.player-detail-right { flex:1; min-width:220px; }
+.stat-bar-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.stat-bar-label { font-size:0.78rem; color:var(--muted); text-transform:uppercase; width:60px; flex-shrink:0; }
+.stat-bar-track { flex:1; height:8px; background:var(--bg3); border-radius:4px; overflow:hidden; }
+.stat-bar-fill { height:100%; border-radius:4px; transition:width 0.6s ease; }
+.stat-bar-val { font-family:'Orbitron',monospace; font-size:0.85rem; font-weight:700; width:28px; text-align:right; }
+
+/* ── FIELD ─────────────────────────── */
+.lineup-wrapper { display:flex; gap:16px; flex-wrap:wrap; }
+.field-container { flex:1; min-width:300px; }
+.field-svg {
+  position:relative; width:100%; padding-bottom:150%; max-height:600px; overflow:hidden;
+  background:linear-gradient(180deg,#1a4a1a 0%,#1f5c1f 50%,#1a4a1a 100%);
+  border:3px solid rgba(255,255,255,0.3); border-radius:12px;
+}
+@media(min-width:768px){ .field-svg { padding-bottom:65%; } }
+.field-markings { position:absolute; inset:0; }
+.center-circle { position:absolute; width:18%; padding-bottom:18%; top:50%; left:50%; transform:translate(-50%,-50%); border:2px solid rgba(255,255,255,0.4); border-radius:50%; }
+.center-dot { position:absolute; width:8px; height:8px; background:rgba(255,255,255,0.6); border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); }
+.penalty-top { position:absolute; width:38%; height:15%; top:0; left:50%; transform:translateX(-50%); border:2px solid rgba(255,255,255,0.4); border-top:none; }
+.penalty-bot { position:absolute; width:38%; height:15%; bottom:0; left:50%; transform:translateX(-50%); border:2px solid rgba(255,255,255,0.4); border-bottom:none; }
+.goal-top { position:absolute; width:16%; height:6%; top:0; left:50%; transform:translateX(-50%); border:2px solid rgba(255,255,255,0.4); border-top:none; }
+.goal-bot { position:absolute; width:16%; height:6%; bottom:0; left:50%; transform:translateX(-50%); border:2px solid rgba(255,255,255,0.4); border-bottom:none; }
+.field-positions { position:absolute; inset:0; }
+
+.field-slot { position:absolute; transform:translate(-50%,-50%); z-index:10; cursor:pointer; }
+.slot-empty { width:44px; height:44px; border-radius:50%; background:rgba(0,80,255,0.3); border:2px dashed rgba(0,80,255,0.7); display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.5); font-size:1rem; transition:all 0.2s; }
+.slot-empty:hover { background:rgba(0,80,255,0.5); border-color:var(--blue3); color:#fff; }
+.slot-filled { position:relative; text-align:center; }
+.slot-filled > img, .slot-filled > i { width:44px; height:44px; border-radius:50%; border:2px solid var(--blue); object-fit:cover; display:block; margin:0 auto; font-size:1.8rem; line-height:44px; color:var(--blue3); background:rgba(0,0,0,0.5); }
+.slot-name { font-size:0.6rem; font-weight:700; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.8); white-space:nowrap; margin-top:2px; background:rgba(0,0,0,0.6); border-radius:4px; padding:1px 4px; }
+.slot-num { font-size:0.55rem; color:var(--blue3); font-family:'Orbitron',monospace; }
+.slot-remove { position:absolute; top:-4px; right:-4px; background:var(--red); border:none; color:#fff; width:16px; height:16px; border-radius:50%; font-size:0.65rem; line-height:16px; cursor:pointer; display:none; }
+.slot-filled:hover .slot-remove { display:block; }
+
+.bench-panel { width:220px; background:var(--card); border:1px solid var(--border2); border-radius:16px; padding:16px; }
+@media(max-width:600px) { .bench-panel { width:100%; } }
+.bench-title { font-family:'Rajdhani',sans-serif; font-size:0.9rem; font-weight:700; color:var(--blue3); margin-bottom:12px; display:flex; align-items:center; gap:6px; }
+.bench-list { display:flex; flex-direction:column; gap:8px; max-height:500px; overflow-y:auto; }
+.bench-item { display:flex; align-items:center; gap:8px; padding:6px; background:var(--bg3); border-radius:8px; }
+.bench-photo { width:32px; height:32px; border-radius:50%; overflow:hidden; background:rgba(0,80,255,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1rem; color:var(--blue3); }
+.bench-photo img { width:100%; height:100%; object-fit:cover; }
+.bench-name { font-size:0.8rem; font-weight:600; color:#fff; }
+.bench-pos { font-size:0.68rem; color:var(--muted); }
+.bench-num { font-family:'Orbitron',monospace; font-size:0.8rem; color:var(--blue3); margin-left:auto; }
+
+/* ── MATCHES ─────────────────────────── */
+.matches-list { display:flex; flex-direction:column; gap:12px; }
+.match-card {
+  display:flex; align-items:center; gap:16px; background:var(--card);
+  border:1px solid var(--border2); border-radius:14px; padding:16px;
+  transition:border-color 0.2s;
+}
+.match-card.upcoming { border-left:4px solid var(--blue); }
+.match-card.past { border-left:4px solid var(--muted); opacity:0.8; }
+.match-card:hover { border-color:var(--blue2); }
+.match-date-col { text-align:center; min-width:50px; }
+.match-day { font-family:'Orbitron',monospace; font-size:1.5rem; font-weight:900; color:#fff; line-height:1; }
+.match-month { font-size:0.7rem; color:var(--blue3); text-transform:uppercase; font-weight:600; }
+.match-info { flex:1; }
+.match-teams { font-weight:700; font-size:0.95rem; color:#fff; margin-bottom:4px; }
+.vs-text { color:var(--blue3); font-size:0.8rem; margin:0 6px; }
+.match-meta { font-size:0.75rem; color:var(--muted); display:flex; gap:6px; flex-wrap:wrap; }
+.match-meta i { color:var(--blue3); }
+.match-notes { font-size:0.75rem; color:var(--muted); margin-top:3px; }
+.match-result-col { text-align:center; min-width:80px; }
+.match-result { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:900; }
+.match-result.win { color:var(--green); }
+.match-result.loss { color:var(--red); }
+.match-result.draw { color:var(--yellow); }
+.match-pending { font-size:0.75rem; color:var(--muted); }
+.match-time { font-size:0.72rem; color:var(--blue3); margin-top:3px; }
+.match-actions { display:flex; gap:6px; }
+.match-actions button { background:none; border:none; color:var(--muted); cursor:pointer; padding:6px; border-radius:6px; transition:color 0.2s; }
+.match-actions button:hover { color:#fff; }
+
+/* ── MENSUALIDADES ─────────────────────────── */
+.mens-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+.mens-stat { background:var(--card); border:1px solid var(--border2); border-radius:12px; padding:14px; text-align:center; font-size:0.8rem; color:var(--muted); }
+.mens-stat-val { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:700; margin-bottom:4px; }
+
+.mens-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+.mens-card {
+  background:var(--card); border-radius:14px; padding:16px;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  border:1px solid var(--border2); transition:border-color 0.2s;
+}
+.mens-card.paid { border-color:rgba(34,197,94,0.2); }
+.mens-card.unpaid { border-color:rgba(239,68,68,0.2); }
+.mens-player-info { display:flex; align-items:center; gap:10px; flex:1; min-width:160px; }
+.mens-photo { width:36px; height:36px; border-radius:50%; overflow:hidden; background:rgba(0,80,255,0.1); display:flex; align-items:center; justify-content:center; font-size:1.1rem; color:var(--blue3); flex-shrink:0; }
+.mens-photo img { width:100%; height:100%; object-fit:cover; }
+.mens-player-name { font-weight:600; font-size:0.88rem; color:#fff; }
+.mens-player-pos { font-size:0.72rem; color:var(--muted); }
+.mens-amount { font-family:'Orbitron',monospace; font-size:0.9rem; font-weight:700; color:var(--blue3); }
+.mens-status { display:flex; align-items:center; gap:5px; font-size:0.8rem; font-weight:600; }
+.mens-toggle-btn { padding:6px 14px; border-radius:8px; border:1px solid; font-family:'Exo 2',sans-serif; font-size:0.78rem; font-weight:600; cursor:pointer; transition:all 0.2s; white-space:nowrap; display:flex; align-items:center; gap:5px; }
+
+/* ── UNIFORMES ─────────────────────────── */
+.uniforms-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.uniform-card { background:var(--card); border:1px solid var(--border2); border-radius:14px; padding:16px; transition:border-color 0.2s; }
+.uniform-card.paid { border-color:rgba(34,197,94,0.2); }
+.uniform-card.unpaid { border-color:rgba(239,68,68,0.2); }
+.uniform-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.uniform-prenda { font-weight:700; color:#fff; font-size:0.9rem; display:flex; align-items:center; gap:6px; }
+.uniform-prenda i { color:var(--blue3); }
+.uniform-talla { background:rgba(0,80,255,0.15); color:var(--blue3); font-size:0.75rem; padding:2px 8px; border-radius:6px; font-weight:600; }
+.uniform-player { font-size:0.85rem; color:var(--muted); margin-bottom:8px; }
+.uniform-valor { font-family:'Orbitron',monospace; font-size:1rem; font-weight:700; color:var(--blue3); margin-bottom:8px; }
+.uniform-estado { display:flex; align-items:center; gap:5px; font-size:0.82rem; font-weight:600; margin-bottom:10px; }
+.uniform-actions { display:flex; gap:6px; }
+
+/* ── TORNEOS ─────────────────────────── */
+.torneos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+.torneo-card {
+  background:var(--card); border:1px solid rgba(234,179,8,0.2); border-radius:16px;
+  padding:20px; display:flex; flex-direction:column; gap:10px;
+  transition:border-color 0.2s; position:relative; overflow:hidden;
+}
+.torneo-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--yellow),transparent); }
+.torneo-trophy { font-size:2rem; color:var(--yellow); }
+.torneo-name { font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700; color:#fff; }
+.torneo-dates { font-size:0.78rem; color:var(--muted); }
+.torneo-desc { font-size:0.82rem; color:var(--muted); }
+.torneo-valor { font-family:'Orbitron',monospace; font-size:1.3rem; font-weight:700; color:var(--yellow); }
+.torneo-players-count { font-size:0.8rem; color:var(--muted); }
+.torneo-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.apply-all-notice { background:rgba(0,80,255,0.1); border:1px solid var(--border); border-radius:10px; padding:10px 14px; font-size:0.82rem; color:var(--blue3); display:flex; align-items:center; gap:8px; margin-top:6px; }
+
+/* ── MOVIMIENTOS ─────────────────────────── */
+.mov-totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:20px; }
+.mov-total-item { background:var(--card); border:1px solid var(--border2); border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font-size:0.8rem; color:var(--muted); }
+.mov-total-val { font-family:'Orbitron',monospace; font-size:1.1rem; font-weight:700; margin-top:4px; }
+
+.movimientos-list { display:flex; flex-direction:column; gap:8px; }
+.mov-item { display:flex; align-items:center; gap:14px; background:var(--card); border:1px solid var(--border2); border-radius:12px; padding:14px; transition:border-color 0.2s; }
+.mov-item:hover { border-color:var(--blue2); }
+.mov-type-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.income-icon { background:rgba(34,197,94,0.15); color:var(--green); }
+.expense-icon { background:rgba(239,68,68,0.15); color:var(--red); }
+.mov-details { flex:1; }
+.mov-concepto { font-weight:600; font-size:0.88rem; color:#fff; }
+.mov-meta { font-size:0.73rem; color:var(--muted); margin-top:2px; }
+.mov-amount { font-family:'Orbitron',monospace; font-size:0.95rem; font-weight:700; }
+
+/* ── TIENDA ─────────────────────────── */
+.cart-badge { background:var(--blue); color:#fff; border-radius:10px; padding:1px 7px; font-size:0.75rem; font-weight:700; margin-left:2px; }
+.productos-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+.product-card { background:var(--card); border:1px solid var(--border2); border-radius:16px; overflow:hidden; transition:all 0.25s; }
+.product-card:hover { transform:translateY(-4px); border-color:var(--blue); box-shadow:0 8px 24px rgba(0,80,255,0.15); }
+.product-img { height:150px; background:var(--bg3); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+.product-img img { width:100%; height:100%; object-fit:cover; }
+.product-category { position:absolute; top:8px; right:8px; background:rgba(0,0,0,0.7); color:var(--blue3); font-size:0.7rem; padding:3px 8px; border-radius:8px; font-weight:600; }
+.product-info { padding:14px; }
+.product-name { font-weight:700; font-size:0.92rem; color:#fff; margin-bottom:4px; }
+.product-desc { font-size:0.75rem; color:var(--muted); margin-bottom:10px; min-height:32px; }
+.product-footer { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.product-price { font-family:'Orbitron',monospace; font-size:1rem; font-weight:700; color:var(--blue3); }
+.product-stock { font-size:0.75rem; display:flex; align-items:center; gap:4px; }
+.product-actions { display:flex; flex-direction:column; gap:4px; }
+
+.cart-items-list { display:flex; flex-direction:column; gap:8px; max-height:350px; overflow-y:auto; }
+.cart-item { display:flex; align-items:center; gap:10px; background:var(--bg3); border-radius:10px; padding:10px; }
+.cart-item-info { flex:1; }
+.cart-item-name { font-size:0.88rem; font-weight:600; color:#fff; }
+.cart-item-price { font-size:0.75rem; color:var(--muted); }
+.cart-item-controls { display:flex; align-items:center; gap:6px; }
+.qty-btn { width:28px; height:28px; background:var(--card2); border:1px solid var(--border2); color:#fff; border-radius:6px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-weight:700; transition:all 0.2s; }
+.qty-btn:hover { border-color:var(--blue2); }
+.qty-val { font-family:'Orbitron',monospace; font-size:0.88rem; font-weight:700; min-width:20px; text-align:center; }
+.cart-item-sub { font-family:'Orbitron',monospace; font-size:0.9rem; color:var(--blue3); font-weight:700; }
+.cart-total { margin-top:14px; padding:12px; background:var(--bg3); border-radius:10px; }
+.cart-total-row { display:flex; justify-content:space-between; font-weight:700; font-size:1rem; color:#fff; }
+
+/* ── REPORTES ─────────────────────────── */
+.reportes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px; margin-bottom:24px; }
+.reporte-card {
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  padding:24px 16px; display:flex; flex-direction:column; align-items:center; gap:12px;
+  cursor:pointer; transition:all 0.25s; text-align:center;
+}
+.reporte-card i { font-size:2rem; color:var(--blue3); }
+.reporte-card div { font-size:0.9rem; font-weight:600; color:var(--text); }
+.reporte-card:hover { border-color:var(--blue); background:rgba(0,80,255,0.08); transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,80,255,0.15); }
+
+.report-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+.report-table th { background:rgba(0,80,255,0.2); color:var(--blue3); padding:8px 12px; text-align:left; font-size:0.78rem; text-transform:uppercase; letter-spacing:1px; }
+.report-table td { padding:8px 12px; border-bottom:1px solid var(--border2); color:var(--text); }
+.report-table tr:hover td { background:rgba(255,255,255,0.02); }
+.report-total td { background:rgba(0,80,255,0.05); font-weight:700; }
+.report-header { margin-bottom:16px; }
+.report-header h2 { font-family:'Rajdhani',sans-serif; font-size:1.3rem; font-weight:700; color:#fff; margin-bottom:4px; }
+.report-header p { font-size:0.78rem; color:var(--muted); }
+.report-summary { margin-bottom:14px; font-size:0.9rem; font-weight:600; display:flex; gap:16px; flex-wrap:wrap; }
+
+/* ── MODAL ─────────────────────────── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(6px);
+  z-index:200; display:flex; align-items:center; justify-content:center; padding:16px;
+  opacity:0; transition:opacity 0.2s;
+}
+.modal-overlay.modal-visible { opacity:1; }
+.modal-overlay.modal-visible .modal-box { transform:translateY(0) scale(1); }
+.modal-box {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:18px; width:100%; max-width:560px; max-height:90vh; overflow-y:auto;
+  transform:translateY(20px) scale(0.97); transition:transform 0.2s;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,80,255,0.1);
+}
+.modal-large { max-width:760px; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--border2); font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:#fff; }
+.modal-header button { background:none; border:none; color:var(--muted); font-size:1.1rem; cursor:pointer; padding:4px 8px; border-radius:6px; transition:color 0.2s; }
+.modal-header button:hover { color:#fff; }
+.modal-body { padding:20px; }
+.modal-footer { display:flex; justify-content:flex-end; gap:10px; padding:14px 20px; border-top:1px solid var(--border2); }
+
+/* FORM CONTROLS */
+.form-group { display:flex; flex-direction:column; gap:6px; flex:1; }
+.form-group label { font-size:0.75rem; color:var(--blue3); text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+.form-input {
+  background:var(--bg3); border:1px solid var(--border2); border-radius:10px;
+  color:#fff; padding:10px 14px; font-family:'Exo 2',sans-serif; font-size:0.88rem;
+  outline:none; transition:border-color 0.2s; width:100%;
+}
+.form-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,80,255,0.1); }
+select.form-input option { background:var(--bg2); }
+.form-row { display:flex; gap:14px; flex-wrap:wrap; }
+.form-row > * { flex:1; min-width:160px; }
+
+.stats-section-title { font-size:0.8rem; color:var(--blue3); text-transform:uppercase; letter-spacing:1.5px; font-weight:700; margin:14px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--border2); }
+.stats-inputs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+
+.photo-upload {
+  width:100%; height:120px; background:var(--bg3); border:2px dashed var(--border2);
+  border-radius:12px; display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:border-color 0.2s; overflow:hidden; position:relative;
+}
+.photo-upload:hover { border-color:var(--blue2); }
+#photoPlaceholder, #prodImgPlaceholder { display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--muted); font-size:0.82rem; }
+.photo-preview { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+
+.select-input {
+  background:var(--card2); border:1px solid var(--border2); border-radius:10px;
+  color:#fff; padding:8px 14px; font-family:'Exo 2',sans-serif; font-size:0.85rem; outline:none; cursor:pointer;
+}
+.select-input option { background:var(--bg2); }
+
+/* ── TOAST ─────────────────────────── */
+.toast {
+  position:fixed; bottom:24px; right:24px; z-index:300;
+  padding:12px 20px; border-radius:12px; font-size:0.88rem; font-weight:600;
+  display:flex; align-items:center; gap:8px;
+  animation:toastIn 0.3s ease; box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  max-width:350px;
+}
+@keyframes toastIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+.toast-success { background:#14532d; border:1px solid #22c55e; color:#86efac; }
+.toast-error   { background:#450a0a; border:1px solid #ef4444; color:#fca5a5; }
+.toast-warning { background:#422006; border:1px solid #eab308; color:#fef08a; }
+.toast-info    { background:#0c2a6e; border:1px solid #3b82f6; color:#93c5fd; }
+
+/* ── SHAKE ─────────────────────────── */
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+}
+.shake { animation:shake 0.4s ease; }
+
+/* ── LOGO MANAGEMENT ─────────────────────────── */
+.club-logo {
+  position: relative;
+  cursor: pointer;
+  overflow: visible !important;
+}
+.logo-change-hint {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.9rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.club-logo:hover .logo-change-hint { opacity: 1; }
+
+.logo-modal-preview {
+  width: 100%;
+  height: 160px;
+  background: var(--bg3);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border2);
+}
+.logo-drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.85rem;
+  transition: all 0.2s;
+  margin-bottom: 16px;
+}
+.logo-drop-zone:hover, .logo-drop-zone.drag-over {
+  border-color: var(--blue2);
+  background: rgba(0,80,255,0.07);
+  color: #fff;
+}
+.logo-drop-zone i { color: var(--blue3); }
+.logo-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* ── PASSWORDS MODAL ─────────────────────────── */
+.pwd-change-notice {
+  display:flex; align-items:center; gap:10px;
+  background:rgba(0,80,255,0.08); border:1px solid var(--border);
+  border-radius:10px; padding:12px 14px; font-size:0.83rem; color:var(--blue3);
+  margin-bottom:18px;
+}
+.pwd-role-block {
+  background:var(--bg3); border:1px solid var(--border2); border-radius:12px;
+  padding:14px; margin-bottom:12px;
+}
+.pwd-role-label {
+  font-size:0.82rem; font-weight:700; color:var(--text);
+  margin-bottom:10px; display:flex; align-items:center; gap:7px;
+  text-transform:uppercase; letter-spacing:1px;
+}
+.pwd-hint { font-size:0.75rem; color:var(--muted); text-align:center; margin-top:4px; }
+
+/* ── AFICIONADOS ─────────────────────────── */
+.fans-stats-row {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:12px; margin-bottom:20px;
+}
+.fan-stat {
+  background:var(--card); border:1px solid var(--border2); border-radius:12px;
+  padding:14px; text-align:center; font-size:0.78rem; color:var(--muted);
+}
+.fan-stat-val {
+  font-family:'Orbitron',monospace; font-size:1.5rem; font-weight:700;
+  color:var(--blue3); margin-bottom:4px;
+}
+.aficionados-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px;
+}
+.fan-card {
+  background:var(--card); border:1px solid var(--border2); border-radius:16px;
+  padding:16px; transition:all 0.25s;
+}
+.fan-card:hover { transform:translateY(-3px); border-color:var(--blue); box-shadow:0 8px 24px rgba(0,80,255,0.15); }
+.fan-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.fan-avatar {
+  width:60px; height:60px; border-radius:50%; overflow:hidden;
+  background:rgba(0,80,255,0.1); display:flex; align-items:center;
+  justify-content:center; font-size:2rem; color:var(--blue3);
+  border:2px solid var(--border);
+}
+.fan-avatar img { width:100%; height:100%; object-fit:cover; }
+.fan-card-actions { display:flex; gap:4px; }
+.fan-card-actions button { background:none; border:none; color:var(--muted); cursor:pointer; padding:4px 6px; border-radius:6px; transition:color 0.2s; }
+.fan-card-actions button:hover { color:#fff; }
+.fan-name { font-weight:700; font-size:0.95rem; color:#fff; margin-bottom:4px; }
+.fan-membresia { font-size:0.8rem; font-weight:600; display:flex; align-items:center; gap:5px; margin-bottom:8px; }
+.fan-meta { display:flex; flex-direction:column; gap:3px; font-size:0.74rem; color:var(--muted); }
+.fan-meta span { display:flex; align-items:center; gap:5px; }
+.fan-meta i { color:var(--blue3); width:12px; }
+.fan-doc { font-size:0.72rem; color:var(--muted); margin-top:6px; display:flex; align-items:center; gap:5px; }
+.fan-doc i { color:var(--blue3); }
+
+/* ── ESTADIO ─────────────────────────── */
+.estadio-config-bar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:10px; background:var(--card); border:1px solid var(--border2); border-radius:12px;
+  padding:12px 16px; margin-bottom:20px;
+}
+.estadio-name-badge { font-family:'Rajdhani',sans-serif; font-size:1rem; font-weight:700; color:#fff; display:flex; align-items:center; gap:7px; }
+.estadio-name-badge i { color:var(--blue3); }
+
+/* NEXT MATCH HERO */
+.next-match-hero { margin-bottom:24px; }
+.no-match-hero {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; background:var(--card); border:1px solid var(--border2); border-radius:20px;
+  padding:50px 20px; color:var(--muted); text-align:center;
+}
+.no-match-hero i { color:var(--muted); }
+.next-match-card {
+  background: linear-gradient(135deg, #070718 0%, #0a0a20 50%, #060612 100%);
+  border:1px solid var(--border); border-radius:20px; padding:28px 24px;
+  position:relative; overflow:hidden;
+}
+.next-match-card::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,80,255,0.15) 0%, transparent 70%);
+  pointer-events:none;
+}
+.next-match-tag {
+  font-size:0.72rem; color:var(--blue3); text-transform:uppercase; letter-spacing:2px;
+  font-weight:700; margin-bottom:20px; display:flex; align-items:center; gap:6px;
+}
+.next-match-teams {
+  display:flex; align-items:center; justify-content:center; gap:24px;
+  flex-wrap:wrap; margin-bottom:20px;
+}
+.team-side { text-align:center; }
+.team-shield {
+  width:60px; height:60px; border-radius:50%; display:flex;
+  align-items:center; justify-content:center; font-size:1.6rem;
+  margin:0 auto 8px; border:2px solid;
+}
+.team-shield.home { background:rgba(0,80,255,0.2); border-color:var(--blue); color:var(--blue3); }
+.team-shield.away { background:rgba(239,68,68,0.15); border-color:rgba(239,68,68,0.4); color:#f87171; }
+.team-name { font-family:'Orbitron',monospace; font-size:0.82rem; font-weight:700; color:#fff; }
+.team-cond { font-size:0.68rem; color:var(--muted); margin-top:2px; }
+.vs-big { font-family:'Orbitron',monospace; font-size:2rem; font-weight:900; color:var(--blue3); }
+.next-match-info {
+  display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+  font-size:0.8rem; color:var(--muted); margin-bottom:16px;
+}
+.next-match-info i { color:var(--blue3); margin-right:4px; }
+
+/* COUNTDOWN */
+.match-countdown {
+  display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:16px;
+}
+.countdown-block { text-align:center; background:rgba(0,80,255,0.12); border:1px solid var(--border); border-radius:10px; padding:8px 14px; }
+.countdown-block span { font-family:'Orbitron',monospace; font-size:1.6rem; font-weight:900; color:#fff; display:block; }
+.countdown-block label { font-size:0.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.countdown-sep { font-family:'Orbitron',monospace; font-size:1.8rem; font-weight:900; color:var(--blue3); }
+.match-countdown-live {
+  text-align:center; color:var(--green); font-family:'Orbitron',monospace;
+  font-size:0.9rem; font-weight:700; display:flex; align-items:center;
+  justify-content:center; gap:8px; margin-bottom:16px;
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.hero-sales-summary {
+  display:flex; gap:20px; justify-content:center; margin-top:8px;
+  background:rgba(255,255,255,0.04); border-radius:12px; padding:12px;
+}
+.hero-sale-stat { text-align:center; }
+.hero-sale-stat span { display:block; font-family:'Orbitron',monospace; font-size:1.2rem; font-weight:700; color:var(--blue3); }
+.hero-sale-stat label { font-size:0.7rem; color:var(--muted); }
+
+/* ZONAS */
+.zonas-title {
+  font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700;
+  color:var(--blue3); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+}
+.zonas-cards {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px;
+  margin-bottom:28px;
+}
+.zona-card {
+  background:var(--card); border:1px solid rgba(255,255,255,0.06); border-radius:16px;
+  padding:18px; position:relative; overflow:hidden; transition:all 0.25s;
+}
+.zona-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+.zona-color-bar { height:4px; border-radius:4px; margin-bottom:14px; }
+.zona-name { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; color:#fff; margin-bottom:4px; }
+.zona-precio { font-family:'Orbitron',monospace; font-size:1.2rem; font-weight:700; color:var(--zona-color,var(--blue3)); margin-bottom:12px; }
+.zona-aforo-bar { height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+.zona-aforo-fill { height:100%; border-radius:3px; transition:width 0.5s ease; }
+.zona-aforo-txt { display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); margin-bottom:10px; }
+
+/* BOLETAS VENDIDAS */
+.boletas-vendidas-section {
+  background:var(--card); border:1px solid var(--border2); border-radius:16px;
+  padding:20px;
+}
+.boletas-vendidas-list { display:flex; flex-direction:column; gap:8px; }
+.boleta-item {
+  display:flex; align-items:center; gap:12px; background:var(--bg3);
+  border-radius:10px; padding:12px;
+}
+.boleta-item-icon { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.boleta-item-info { flex:1; }
+.boleta-buyer { font-weight:600; font-size:0.88rem; color:#fff; }
+.boleta-meta { font-size:0.73rem; color:var(--muted); }
+.boleta-match-tag { display:inline-block; background:rgba(0,80,255,0.15); color:var(--blue3); font-size:0.68rem; padding:1px 7px; border-radius:8px; margin-top:2px; }
+.boleta-item-total { font-family:'Orbitron',monospace; font-size:0.9rem; font-weight:700; color:var(--green); }
+
+/* BOLETA MODAL */
+.boleta-match-card {
+  display:flex; align-items:center; gap:12px; background:rgba(0,80,255,0.08);
+  border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-bottom:16px;
+}
+.boleta-total-box { background:var(--bg3); border-radius:10px; padding:12px 16px; margin-top:14px; }
+.boleta-total-row {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:0.9rem; color:var(--text);
+}
+.boleta-total-val { font-family:'Orbitron',monospace; font-size:1.2rem; font-weight:700; color:var(--green); }
+.boleta-match-info { margin-bottom:0; }
+
+/* ZONAS CONFIG */
+.zonas-config-list { display:flex; flex-direction:column; gap:8px; margin-bottom:8px; }
+.zona-config-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.zona-config-row .form-input { min-width:80px; }
+
+/* ── UTILITIES ─────────────────────────── */
+.hidden { display:none!important; }
+.mt-3 { margin-top:12px; }
+.w-full { width:100%; }
+.flex { display:flex; }
+.flex-1 { flex:1; }
+.flex-wrap { flex-wrap:wrap; }
+.gap-1 { gap:4px; }
+.gap-2 { gap:8px; }
+.gap-3 { gap:12px; }
+.items-center { align-items:center; }
+.justify-between { justify-content:space-between; }
+.text-xs { font-size:0.73rem; }
+.text-sm { font-size:0.82rem; }
+.text-center { text-align:center; }
+.font-bold { font-weight:700; }
+.text-green-400 { color:#4ade80; }
+.text-red-400   { color:#f87171; }
+.text-blue-400  { color:#60a5fa; }
+.text-yellow-400{ color:#facc15; }
+.text-gray-400  { color:#9ca3af; }
+.col-span-full  { grid-column:1/-1; }
+.ml-2 { margin-left:8px; }
+.py-1 { padding-top:4px; padding-bottom:4px; }
+.px-2 { padding-left:8px; padding-right:8px; }
+</style>
+<!-- ════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════════════════════════
+   CONSTANTES Y CONFIGURACIÓN
+══════════════════════════════════════════════════ */
+const PASSWORDS = {
+  admin:    'Embajadores2026',
+  tesorero: 'Tesorero123',
+  jugador:  'Jugador123'
+};
+
+const ROLE_LABELS = {
+  admin:    '👑 Administrador',
+  tesorero: '💰 Tesorero',
+  jugador:  '⚽ Jugador'
+};
+
+const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+               'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let currentRole = '';
+let selectedRole = 'admin';
+let editingPlayerId = null;
+let editingProductId = null;
+let lineupAssignments = {}; // { slotId: playerId }
+let chartPagos = null;
+let chartFin = null;
+
+/* ══════════════════════════════════════════════════
+   STORAGE HELPERS
+══════════════════════════════════════════════════ */
+const S = {
+  get: (k, def=[]) => {
+    try { const v = localStorage.getItem('emb_'+k); return v ? JSON.parse(v) : def; }
+    catch { return def; }
+  },
+  set: (k, v) => localStorage.setItem('emb_'+k, JSON.stringify(v)),
+  players:      () => S.get('players', []),
+  matches:      () => S.get('matches', []),
+  mensualidades:() => S.get('mensualidades', []),
+  uniformes:    () => S.get('uniformes', []),
+  torneos:      () => S.get('torneos', []),
+  movimientos:  () => S.get('movimientos', []),
+  productos:    () => S.get('productos', []),
+  cart:         () => S.get('cart', []),
+  mensConfig:   () => S.get('mensConfig', { valor: 50000 }),
+};
+
+/* ══════════════════════════════════════════════════
+   AUTENTICACIÓN
+══════════════════════════════════════════════════ */
+function selectRole(role, btn) {
+  selectedRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function togglePwd() {
+  const inp = document.getElementById('loginPassword');
+  const ico = document.querySelector('.pwd-toggle');
+  if (inp.type === 'password') { inp.type='text'; ico.classList.replace('fa-eye','fa-eye-slash'); }
+  else { inp.type='password'; ico.classList.replace('fa-eye-slash','fa-eye'); }
+}
+
+function doLogin() {
+  const pwd = document.getElementById('loginPassword').value;
+  const err = document.getElementById('loginError');
+  if (pwd === PASSWORDS[selectedRole]) {
+    err.classList.add('hidden');
+    currentRole = selectedRole;
+    document.getElementById('loginScreen').style.opacity='0';
+    setTimeout(()=>{
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      initApp();
+    }, 400);
+  } else {
+    err.classList.remove('hidden');
+    document.getElementById('loginPassword').classList.add('shake');
+    setTimeout(()=>document.getElementById('loginPassword').classList.remove('shake'),500);
+  }
+}
+
+function doLogout() {
+  currentRole = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('app').classList.add('hidden');
+  const ls = document.getElementById('loginScreen');
+  ls.classList.remove('hidden');
+  ls.style.opacity='1';
+}
+
+/* ══════════════════════════════════════════════════
+   INICIALIZAR APP
+══════════════════════════════════════════════════ */
+function initApp() {
+  // Role badge
+  document.getElementById('userBadge').innerHTML =
+    `<div class="user-badge-inner"><i class="fas fa-user-circle"></i><span>${ROLE_LABELS[currentRole]}</span></div>`;
+  document.getElementById('topRole').textContent = ROLE_LABELS[currentRole];
+
+  // Logo
+  loadLogo();
+
+  // Sidebar logo button — admin abre modal, otros roles también (solo ven)
+  document.getElementById('clubLogoBtn').onclick = openLogoModal;
+
+  // Hint de cámara visible solo para admin
+  const hint = document.getElementById('logoChangeHint');
+  if (hint) hint.style.display = currentRole === 'admin' ? '' : 'none';
+
+  // Permissions
+  applyRolePermissions();
+
+  // Populate date selects
+  const mesSelect = document.getElementById('mesSelect');
+  const anioSelect = document.getElementById('anioSelect');
+  mesSelect.innerHTML = MESES.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  const now = new Date();
+  mesSelect.value = now.getMonth()+1;
+  for (let y=now.getFullYear()-2; y<=now.getFullYear()+1; y++)
+    anioSelect.innerHTML += `<option value="${y}">${y}</option>`;
+  anioSelect.value = now.getFullYear();
+
+  // Clock
+  setInterval(()=>{
+    document.getElementById('topTime').textContent = new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  }, 1000);
+
+  // Navigate
+  navigate('dashboard');
+  seedDemoData();
+}
+
+function applyRolePermissions() {
+  const isAdmin = currentRole === 'admin';
+  const isFinance = currentRole === 'admin' || currentRole === 'tesorero';
+  const finEls = ['navMensualidades','navUniformes','navTorneos','navMovimientos','navReportes','finNav','btnAddProduct'];
+  finEls.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isFinance ? '' : 'none';
+  });
+  // Contraseñas: solo admin
+  ['navConfig','navConfigLabel'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display = isAdmin ? '' : 'none';
+  });
+}
+
+/* ══════════════════════════════════════════════════
+   DATOS DEMO (si localStorage está vacío)
+══════════════════════════════════════════════════ */
+function seedDemoData() {
+  if (S.players().length > 0) return;
+  const demo = [
+    { id:uid(), nombre:'Carlos Mendoza', numero:10, posicion:'Delantero', edad:24, telefono:'3001234567', pie:'Derecho', foto:'', stats:{ritmo:85,tiro:88,pase:75,regate:82,defensa:40,fisico:76} },
+    { id:uid(), nombre:'Luis Torres', numero:1, posicion:'Portero', edad:28, telefono:'3009876543', pie:'Derecho', foto:'', stats:{ritmo:55,tiro:20,pase:60,regate:30,defensa:85,fisico:80} },
+    { id:uid(), nombre:'Andrés García', numero:5, posicion:'Defensa Central', edad:26, telefono:'3005551234', pie:'Derecho', foto:'', stats:{ritmo:65,tiro:45,pase:70,regate:55,defensa:88,fisico:84} },
+    { id:uid(), nombre:'Jhon Ramírez', numero:8, posicion:'Mediocampista', edad:22, telefono:'3004449876', pie:'Izquierdo', foto:'', stats:{ritmo:78,tiro:72,pase:86,regate:75,defensa:68,fisico:74} },
+    { id:uid(), nombre:'Sebastián Rojas', numero:11, posicion:'Extremo Izquierdo', edad:21, telefono:'3003338765', pie:'Izquierdo', foto:'', stats:{ritmo:90,tiro:74,pase:70,regate:88,defensa:42,fisico:78} },
+  ];
+  S.set('players', demo);
+
+  // Demo products
+  S.set('productos', [
+    { id:uid(), nombre:'Camiseta Local Embajadores', precio:80000, categoria:'Camisetas', stock:20, desc:'Camiseta oficial local temporada 2026', img:'' },
+    { id:uid(), nombre:'Camiseta Visitante', precio:80000, categoria:'Camisetas', stock:15, desc:'Camiseta oficial visitante', img:'' },
+    { id:uid(), nombre:'Pantaloneta Oficial', precio:35000, categoria:'Accesorios', stock:30, desc:'Pantaloneta del equipo', img:'' },
+    { id:uid(), nombre:'Medias Embajadores', precio:15000, categoria:'Accesorios', stock:50, desc:'Medias del club', img:'' },
+  ]);
+
+  // Demo movimientos
+  const today = new Date().toISOString().split('T')[0];
+  S.set('movimientos', [
+    { id:uid(), tipo:'ingreso', monto:250000, concepto:'Mensualidades Enero', fecha:today, relacion:'Varios jugadores', fecha_reg:today },
+    { id:uid(), tipo:'egreso', monto:80000, concepto:'Compra de balones', fecha:today, relacion:'Implementos', fecha_reg:today },
+  ]);
+}
+
+/* ══════════════════════════════════════════════════
+   NAVEGACIÓN
+══════════════════════════════════════════════════ */
+function navigate(page) {
+  // Hide all sections
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+
+  // Show target
+  const sec = document.getElementById(`sec-${page}`);
+  if (sec) { sec.classList.remove('hidden'); sec.classList.add('fade-in'); }
+
+  // Active nav
+  const navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(n => { if (n.getAttribute('onclick')?.includes(page)) n.classList.add('active'); });
+
+  // Page title
+  const titles = {
+    dashboard:'Dashboard',plantilla:'Plantilla',alineacion:'Alineación Táctica',
+    calendario:'Calendario de Partidos',mensualidades:'Control de Mensualidades',
+    uniformes:'Gestión de Uniformes',torneos:'Torneos',movimientos:'Movimientos Financieros',
+    tienda:'Tienda Oficial',reportes:'Reportes',
+    aficionados:'Aficionados del Club',estadio:'Estadio y Boletas'
+  };
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+
+  // Close sidebar on mobile
+  if (window.innerWidth < 768) toggleSidebar(true);
+
+  // Render page content
+  const renders = {
+    dashboard: renderDashboard,
+    plantilla: renderPlantilla,
+    alineacion: renderAlineacion,
+    calendario: renderCalendario,
+    mensualidades: renderMensualidades,
+    uniformes: renderUniformes,
+    torneos: renderTorneos,
+    movimientos: renderMovimientos,
+    tienda: renderTienda,
+    reportes: ()=>{},
+    aficionados: renderAficionados,
+    estadio: renderEstadio
+  };
+  if (renders[page]) renders[page]();
+}
+
+function toggleSidebar(forceClose=false) {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  const open = !forceClose && sidebar.classList.contains('-translate-x-full');
+  if (open || (!forceClose && !sidebar.classList.contains('-translate-x-full') && window.innerWidth<768)) {
+    sidebar.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+  } else if (forceClose) {
+    sidebar.classList.add('-translate-x-full');
+    overlay.classList.add('hidden');
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD
+══════════════════════════════════════════════════ */
+function renderDashboard() {
+  const players = S.players();
+  const movs = S.movimientos();
+  const torneos = S.torneos();
+  const mens = S.mensualidades();
+
+  // Stats
+  document.getElementById('statJugadores').textContent = players.length;
+  document.getElementById('statTorneos').textContent = torneos.length;
+
+  const totalIngresos = movs.filter(m=>m.tipo==='ingreso').reduce((a,m)=>a+Number(m.monto),0);
+  const totalEgresos  = movs.filter(m=>m.tipo==='egreso').reduce((a,m)=>a+Number(m.monto),0);
+  // Deudas pendientes mensualidades
+  const deudaMens = mens.filter(m=>m.estado==='pendiente').reduce((a,m)=>a+Number(m.monto||S.mensConfig().valor),0);
+  document.getElementById('statIngresos').textContent = '$'+formatNum(totalIngresos);
+  document.getElementById('statDeudas').textContent = '$'+formatNum(deudaMens);
+
+  // Charts
+  const pagados = mens.filter(m=>m.estado==='pagado').length;
+  const pendientes = mens.filter(m=>m.estado==='pendiente').length;
+
+  if (chartPagos) chartPagos.destroy();
+  const ctx1 = document.getElementById('chartPagos').getContext('2d');
+  chartPagos = new Chart(ctx1, {
+    type:'doughnut',
+    data:{
+      labels:['Pagados','Pendientes'],
+      datasets:[{data:[pagados,pendientes],backgroundColor:['#22c55e','#ef4444'],borderWidth:0,hoverOffset:8}]
+    },
+    options:{plugins:{legend:{labels:{color:'#fff',font:{family:'Exo 2',size:13}}}},cutout:'65%'}
+  });
+
+  if (chartFin) chartFin.destroy();
+  const ctx2 = document.getElementById('chartFinanciero').getContext('2d');
+  chartFin = new Chart(ctx2, {
+    type:'bar',
+    data:{
+      labels:['Ingresos','Egresos','Balance'],
+      datasets:[{
+        label:'$',
+        data:[totalIngresos, totalEgresos, totalIngresos-totalEgresos],
+        backgroundColor:['rgba(34,197,94,0.8)','rgba(239,68,68,0.8)','rgba(59,130,246,0.8)'],
+        borderRadius:8, borderWidth:0
+      }]
+    },
+    options:{
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#fff',font:{family:'Exo 2'}},grid:{color:'rgba(255,255,255,0.05)'}},
+        y:{ticks:{color:'#fff',font:{family:'Exo 2'},callback:v=>'$'+formatNum(v)},grid:{color:'rgba(255,255,255,0.05)'}}
+      }
+    }
+  });
+
+  // Recent movimientos
+  const recentMovs = [...movs].sort((a,b)=>b.fecha_reg>a.fecha_reg?1:-1).slice(0,5);
+  document.getElementById('dashRecentMov').innerHTML = recentMovs.length
+    ? recentMovs.map(m=>`
+        <div class="recent-item">
+          <div class="flex items-center gap-2">
+            <span class="mov-dot ${m.tipo==='ingreso'?'green':'red'}"></span>
+            <span class="recent-label">${m.concepto}</span>
+          </div>
+          <span class="recent-val ${m.tipo==='ingreso'?'text-green-400':'text-red-400'}">
+            ${m.tipo==='ingreso'?'+':'-'}$${formatNum(m.monto)}
+          </span>
+        </div>`).join('')
+    : '<div class="empty-state">Sin movimientos</div>';
+
+  // Próximos partidos
+  const todayStr = new Date().toISOString().split('T')[0];
+  const proxPartidos = S.matches().filter(m=>m.fecha>=todayStr).sort((a,b)=>a.fecha>b.fecha?1:-1).slice(0,4);
+  document.getElementById('dashProxPartidos').innerHTML = proxPartidos.length
+    ? proxPartidos.map(p=>`
+        <div class="recent-item">
+          <div>
+            <div class="recent-label">vs ${p.rival}</div>
+            <div class="text-xs text-gray-400">${formatDate(p.fecha)} — ${p.lugar||'Sin lugar'}</div>
+          </div>
+          <span class="match-type-badge">${p.tipo}</span>
+        </div>`).join('')
+    : '<div class="empty-state">Sin partidos programados</div>';
+}
+
+/* ══════════════════════════════════════════════════
+   PLANTILLA
+══════════════════════════════════════════════════ */
+function renderPlantilla() {
+  const players = S.players();
+  const query = document.getElementById('searchJugador').value.toLowerCase();
+  const filtered = players.filter(p=> !query || p.nombre.toLowerCase().includes(query) || (p.posicion||'').toLowerCase().includes(query));
+
+  const isAdmin = currentRole==='admin';
+
+  document.getElementById('playersGrid').innerHTML = filtered.length
+    ? filtered.map(p=>`
+      <div class="player-card" onclick="openPlayerDetail('${p.id}')">
+        <div class="player-card-header">
+          <div class="player-card-num">#${p.numero||'—'}</div>
+          ${isAdmin?`<div class="player-card-actions">
+            <button onclick="event.stopPropagation();editPlayer('${p.id}')" title="Editar"><i class="fas fa-pen"></i></button>
+            <button onclick="event.stopPropagation();deletePlayer('${p.id}')" title="Eliminar" class="del-btn"><i class="fas fa-trash"></i></button>
+          </div>`:''}
+        </div>
+        <div class="player-card-img">
+          ${p.foto ? `<img src="${p.foto}" />` : `<i class="fas fa-user-circle"></i>`}
+        </div>
+        <div class="player-card-name">${p.nombre}</div>
+        <div class="player-card-pos">${p.posicion}</div>
+        <div class="player-card-stats">
+          <div class="mini-stat"><span>${p.stats?.ritmo||70}</span><label>RIT</label></div>
+          <div class="mini-stat"><span>${p.stats?.tiro||70}</span><label>TIR</label></div>
+          <div class="mini-stat"><span>${p.stats?.pase||70}</span><label>PAS</label></div>
+          <div class="mini-stat"><span>${p.stats?.regate||70}</span><label>REG</label></div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state col-span-full">No hay jugadores registrados</div>';
+}
+
+function filterPlayers() { renderPlantilla(); }
+
+function openPlayerModal(id=null) {
+  editingPlayerId = id;
+  const modal = document.getElementById('playerModal');
+  document.getElementById('playerModalTitle').textContent = id ? 'Editar Jugador' : 'Nuevo Jugador';
+
+  // Clear
+  ['pNombre','pNumero','pEdad','pTelefono'].forEach(f=>document.getElementById(f).value='');
+  ['stRitmo','stTiro','stPase','stRegate','stDefensa','stFisico'].forEach(f=>document.getElementById(f).value=70);
+  document.getElementById('pPosicion').value='Delantero';
+  document.getElementById('pPie').value='Derecho';
+  document.getElementById('pFotoPreview').classList.add('hidden');
+  document.getElementById('photoPlaceholder').classList.remove('hidden');
+  document.getElementById('pFotoPreview').src='';
+
+  if (id) {
+    const p = S.players().find(x=>x.id===id);
+    if (!p) return;
+    document.getElementById('pNombre').value = p.nombre;
+    document.getElementById('pNumero').value = p.numero;
+    document.getElementById('pEdad').value = p.edad;
+    document.getElementById('pTelefono').value = p.telefono||'';
+    document.getElementById('pPosicion').value = p.posicion;
+    document.getElementById('pPie').value = p.pie||'Derecho';
+    const st = p.stats||{};
+    document.getElementById('stRitmo').value = st.ritmo||70;
+    document.getElementById('stTiro').value  = st.tiro||70;
+    document.getElementById('stPase').value  = st.pase||70;
+    document.getElementById('stRegate').value= st.regate||70;
+    document.getElementById('stDefensa').value=st.defensa||70;
+    document.getElementById('stFisico').value= st.fisico||70;
+    if (p.foto) {
+      document.getElementById('pFotoPreview').src=p.foto;
+      document.getElementById('pFotoPreview').classList.remove('hidden');
+      document.getElementById('photoPlaceholder').classList.add('hidden');
+    }
+  }
+  openModal('playerModal');
+}
+
+function editPlayer(id) { openPlayerModal(id); }
+
+function savePlayer() {
+  const nombre = document.getElementById('pNombre').value.trim();
+  if (!nombre) { showToast('El nombre es obligatorio','error'); return; }
+
+  const player = {
+    id: editingPlayerId || uid(),
+    nombre,
+    numero: document.getElementById('pNumero').value||'',
+    posicion: document.getElementById('pPosicion').value,
+    edad: document.getElementById('pEdad').value||'',
+    telefono: document.getElementById('pTelefono').value||'',
+    pie: document.getElementById('pPie').value,
+    foto: document.getElementById('pFotoPreview').src || '',
+    stats: {
+      ritmo:   Number(document.getElementById('stRitmo').value),
+      tiro:    Number(document.getElementById('stTiro').value),
+      pase:    Number(document.getElementById('stPase').value),
+      regate:  Number(document.getElementById('stRegate').value),
+      defensa: Number(document.getElementById('stDefensa').value),
+      fisico:  Number(document.getElementById('stFisico').value),
+    }
+  };
+  if (player.foto === window.location.href) player.foto=''; // avoid bad src
+
+  let players = S.players();
+  if (editingPlayerId) {
+    players = players.map(p=>p.id===editingPlayerId?player:p);
+    showToast('Jugador actualizado ✓');
+  } else {
+    players.push(player);
+    showToast('Jugador registrado ✓');
+  }
+  S.set('players', players);
+  closeModal('playerModal');
+  renderPlantilla();
+}
+
+function deletePlayer(id) {
+  if (!confirm('¿Eliminar este jugador?')) return;
+  S.set('players', S.players().filter(p=>p.id!==id));
+  showToast('Jugador eliminado');
+  renderPlantilla();
+}
+
+function openPlayerDetail(id) {
+  const p = S.players().find(x=>x.id===id);
+  if (!p) return;
+  const overall = Math.round(Object.values(p.stats||{}).reduce((a,b)=>a+b,0)/6);
+  const overallColor = overall>=80?'#22c55e':overall>=65?'#eab308':'#ef4444';
+
+  document.getElementById('playerDetailContent').innerHTML = `
+    <div class="player-detail-layout">
+      <div class="player-detail-left">
+        <div class="player-detail-photo">
+          ${p.foto?`<img src="${p.foto}"/>`:`<i class="fas fa-user-circle fa-6x text-blue-500"></i>`}
+        </div>
+        <div class="player-detail-overall" style="color:${overallColor}">${overall}</div>
+        <div class="text-gray-400 text-sm">OVR</div>
+        <div class="player-detail-name">${p.nombre}</div>
+        <div class="player-detail-info">
+          <span class="info-chip">#${p.numero||'—'}</span>
+          <span class="info-chip">${p.posicion}</span>
+          <span class="info-chip">${p.pie}</span>
+          ${p.edad?`<span class="info-chip">${p.edad} años</span>`:''}
+        </div>
+        ${p.telefono?`<div class="text-gray-400 text-sm mt-2"><i class="fas fa-phone mr-1"></i>${p.telefono}</div>`:''}
+      </div>
+      <div class="player-detail-right">
+        <div class="stats-hexagon">
+          ${renderStatBars(p.stats)}
+        </div>
+      </div>
+    </div>`;
+  openModal('playerDetailModal');
+}
+
+function renderStatBars(stats={}) {
+  const s = {ritmo:70,tiro:70,pase:70,regate:70,defensa:70,fisico:70,...stats};
+  const labels = {ritmo:'Ritmo',tiro:'Tiro',pase:'Pase',regate:'Regate',defensa:'Defensa',fisico:'Físico'};
+  const colors  = {ritmo:'#22c55e',tiro:'#ef4444',pase:'#3b82f6',regate:'#f59e0b',defensa:'#8b5cf6',fisico:'#ec4899'};
+  return Object.entries(s).map(([k,v])=>`
+    <div class="stat-bar-row">
+      <span class="stat-bar-label">${labels[k]}</span>
+      <div class="stat-bar-track">
+        <div class="stat-bar-fill" style="width:${v}%;background:${colors[k]||'#3b82f6'}"></div>
+      </div>
+      <span class="stat-bar-val" style="color:${colors[k]||'#3b82f6'}">${v}</span>
+    </div>`).join('');
+}
+
+function previewPhoto(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('pFotoPreview').src = e.target.result;
+    document.getElementById('pFotoPreview').classList.remove('hidden');
+    document.getElementById('photoPlaceholder').classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ══════════════════════════════════════════════════
+   ALINEACIÓN TÁCTICA
+══════════════════════════════════════════════════ */
+const FORMATIONS = {
+  '4-4-2':  [[50],[20,40,60,80],[20,40,60,80],[35,65]],
+  '4-3-3':  [[50],[25,50,75],[20,40,60,80],[20,50,80]],
+  '3-5-2':  [[50],[15,50,85],[15,32,50,68,85],[35,65]],
+  '5-3-2':  [[50],[10,27,50,73,90],[25,50,75],[35,65]],
+  '4-2-3-1':[[50],[25,75],[20,40,60,80],[25,50,75],[50]],
+  '3-4-3':  [[50],[20,40,60,80],[20,50,80],[20,50,80]],
+};
+
+function renderAlineacion() {
+  renderField();
+  renderBench();
+}
+
+function renderField() {
+  const formation = document.getElementById('formationSelect').value;
+  const rows = FORMATIONS[formation] || FORMATIONS['4-4-2'];
+  const field = document.getElementById('fieldPositions');
+  field.innerHTML='';
+
+  const yPositions = rows.length===4?[15,40,65,87]:rows.length===5?[12,30,53,73,88]:[12,35,60,85];
+  let slotIndex = 0;
+
+  rows.forEach((rowCols, rIdx) => {
+    const y = yPositions[rIdx] ?? (rIdx/(rows.length-1)*85+7);
+    rowCols.forEach(x => {
+      const slotId = `slot_${slotIndex++}`;
+      const assigned = lineupAssignments[slotId];
+      const player = assigned ? S.players().find(p=>p.id===assigned) : null;
+      const el = document.createElement('div');
+      el.className = 'field-slot';
+      el.id = slotId;
+      el.style.left = x+'%';
+      el.style.top  = y+'%';
+      el.onclick = () => openSlotAssign(slotId);
+      el.innerHTML = player
+        ? `<div class="slot-filled">
+             ${player.foto?`<img src="${player.foto}"/>`:`<i class="fas fa-user-circle"></i>`}
+             <div class="slot-name">${player.nombre.split(' ')[0]}</div>
+             <div class="slot-num">#${player.numero||'?'}</div>
+             <button class="slot-remove" onclick="event.stopPropagation();removeFromSlot('${slotId}')">×</button>
+           </div>`
+        : `<div class="slot-empty"><i class="fas fa-plus"></i></div>`;
+      field.appendChild(el);
+    });
+  });
+
+  renderBench();
+}
+
+function openSlotAssign(slotId) {
+  const used = Object.values(lineupAssignments);
+  const available = S.players().filter(p=>!used.includes(p.id));
+  if (!available.length) { showToast('No hay jugadores disponibles','warning'); return; }
+
+  const sel = prompt('Número del jugador a colocar:\n'+available.map(p=>`${p.numero||'?'} - ${p.nombre} (${p.posicion})`).join('\n'));
+  if (!sel) return;
+  const num = sel.trim();
+  const player = available.find(p=>String(p.numero)===num || p.nombre.toLowerCase().includes(num.toLowerCase()));
+  if (!player) { showToast('Jugador no encontrado','error'); return; }
+  lineupAssignments[slotId] = player.id;
+  renderField();
+}
+
+function removeFromSlot(slotId) {
+  delete lineupAssignments[slotId];
+  renderField();
+}
+
+function renderBench() {
+  const used = Object.values(lineupAssignments);
+  const bench = S.players().filter(p=>!used.includes(p.id));
+  document.getElementById('benchList').innerHTML = bench.map(p=>`
+    <div class="bench-item">
+      <div class="bench-photo">${p.foto?`<img src="${p.foto}"/>`:`<i class="fas fa-user-circle"></i>`}</div>
+      <div>
+        <div class="bench-name">${p.nombre}</div>
+        <div class="bench-pos">${p.posicion}</div>
+      </div>
+      <div class="bench-num">#${p.numero||'?'}</div>
+    </div>`).join('') || '<div class="empty-state">Todos en campo</div>';
+}
+
+function clearLineup() { lineupAssignments={}; renderField(); }
+
+function saveLineupImg() {
+  showToast('Usa Ctrl+P o la función de tu navegador para imprimir/guardar','info');
+}
+
+/* ══════════════════════════════════════════════════
+   CALENDARIO
+══════════════════════════════════════════════════ */
+function renderCalendario() {
+  const matches = S.matches().sort((a,b)=>a.fecha>b.fecha?1:-1);
+  const todayStr = new Date().toISOString().split('T')[0];
+  const isAdmin = currentRole==='admin';
+
+  document.getElementById('matchesList').innerHTML = matches.length
+    ? matches.map(m=>{
+        const isPast = m.fecha < todayStr;
+        let result = '—';
+        if (m.golProp!==undefined && m.golProp!=='' && m.golRival!==undefined && m.golRival!=='') {
+          const gp=Number(m.golProp), gr=Number(m.golRival);
+          result = `${gp}—${gr}`;
+        }
+        const resultClass = (m.golProp!=='' && m.golRival!=='') ? (Number(m.golProp)>Number(m.golRival)?'win':Number(m.golProp)<Number(m.golRival)?'loss':'draw') : '';
+        return `
+        <div class="match-card ${isPast?'past':'upcoming'}">
+          <div class="match-date-col">
+            <div class="match-day">${new Date(m.fecha+'T00:00:00').toLocaleDateString('es-CO',{day:'2-digit'})}</div>
+            <div class="match-month">${new Date(m.fecha+'T00:00:00').toLocaleDateString('es-CO',{month:'short'}).toUpperCase()}</div>
+          </div>
+          <div class="match-info">
+            <div class="match-teams">EMBAJADORES FC <span class="vs-text">vs</span> ${m.rival}</div>
+            <div class="match-meta"><i class="fas fa-map-marker-alt"></i> ${m.lugar||'Sin definir'} &nbsp;|&nbsp; <i class="fas fa-tag"></i> ${m.tipo} &nbsp;|&nbsp; ${m.condicion}</div>
+            ${m.notas?`<div class="match-notes"><i class="fas fa-comment"></i> ${m.notas}</div>`:''}
+          </div>
+          <div class="match-result-col">
+            ${result!=='—'?`<div class="match-result ${resultClass}">${result}</div>`:'<div class="match-pending">Pendiente</div>'}
+            ${m.hora?`<div class="match-time"><i class="fas fa-clock"></i> ${m.hora}</div>`:''}
+          </div>
+          ${isAdmin?`<div class="match-actions">
+            <button onclick="editMatch('${m.id}')" title="Editar"><i class="fas fa-pen"></i></button>
+            <button onclick="deleteMatch('${m.id}')" title="Eliminar" class="del-btn"><i class="fas fa-trash"></i></button>
+          </div>`:''}
+        </div>`;
+      }).join('')
+    : '<div class="empty-state">No hay partidos registrados</div>';
+}
+
+function openMatchModal(id=null) {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('mRival').value='';
+  document.getElementById('mFecha').value=today;
+  document.getElementById('mHora').value='';
+  document.getElementById('mLugar').value='';
+  document.getElementById('mTipo').value='Liga';
+  document.getElementById('mCondicion').value='Local';
+  document.getElementById('mGolProp').value='';
+  document.getElementById('mGolRival').value='';
+  document.getElementById('mNotas').value='';
+  document.getElementById('matchModal').dataset.editId='';
+
+  if (id) {
+    const m = S.matches().find(x=>x.id===id);
+    if (m) {
+      document.getElementById('mRival').value=m.rival;
+      document.getElementById('mFecha').value=m.fecha;
+      document.getElementById('mHora').value=m.hora||'';
+      document.getElementById('mLugar').value=m.lugar||'';
+      document.getElementById('mTipo').value=m.tipo;
+      document.getElementById('mCondicion').value=m.condicion;
+      document.getElementById('mGolProp').value=m.golProp??'';
+      document.getElementById('mGolRival').value=m.golRival??'';
+      document.getElementById('mNotas').value=m.notas||'';
+      document.getElementById('matchModal').dataset.editId=id;
+    }
+  }
+  openModal('matchModal');
+}
+
+function editMatch(id) { openMatchModal(id); }
+
+function saveMatch() {
+  const rival = document.getElementById('mRival').value.trim();
+  if (!rival) { showToast('El rival es obligatorio','error'); return; }
+  const editId = document.getElementById('matchModal').dataset.editId;
+  const match = {
+    id: editId || uid(),
+    rival,
+    fecha: document.getElementById('mFecha').value,
+    hora:  document.getElementById('mHora').value,
+    lugar: document.getElementById('mLugar').value,
+    tipo:  document.getElementById('mTipo').value,
+    condicion: document.getElementById('mCondicion').value,
+    golProp:  document.getElementById('mGolProp').value,
+    golRival: document.getElementById('mGolRival').value,
+    notas: document.getElementById('mNotas').value,
+  };
+  let matches = S.matches();
+  if (editId) matches = matches.map(m=>m.id===editId?match:m);
+  else matches.push(match);
+  S.set('matches', matches);
+  showToast('Partido guardado ✓');
+  closeModal('matchModal');
+  renderCalendario();
+}
+
+function deleteMatch(id) {
+  if (!confirm('¿Eliminar este partido?')) return;
+  S.set('matches', S.matches().filter(m=>m.id!==id));
+  renderCalendario();
+}
+
+/* ══════════════════════════════════════════════════
+   MENSUALIDADES
+══════════════════════════════════════════════════ */
+function renderMensualidades() {
+  const mes  = Number(document.getElementById('mesSelect').value);
+  const anio = Number(document.getElementById('anioSelect').value);
+  const players = S.players();
+  const mensConf = S.mensConfig();
+  const allMens = S.mensualidades();
+
+  // Build display list
+  const rows = players.map(p=>{
+    const key = `${p.id}_${anio}_${mes}`;
+    const record = allMens.find(m=>m.key===key);
+    return { player:p, key, estado: record?.estado||'pendiente', monto: record?.monto||mensConf.valor, record };
+  });
+
+  const pagados = rows.filter(r=>r.estado==='pagado').length;
+  const totalRecaudar = rows.length * mensConf.valor;
+  const recaudado = rows.filter(r=>r.estado==='pagado').reduce((a,r)=>a+Number(r.monto),0);
+  const pendiente  = rows.filter(r=>r.estado==='pendiente').reduce((a,r)=>a+Number(r.monto),0);
+
+  document.getElementById('mensSummary').innerHTML = `
+    <div class="mens-stat green-glow"><div class="mens-stat-val text-green-400">${pagados}/${rows.length}</div><div>Pagados</div></div>
+    <div class="mens-stat blue-glow"><div class="mens-stat-val text-blue-400">$${formatNum(recaudado)}</div><div>Recaudado</div></div>
+    <div class="mens-stat red-glow"><div class="mens-stat-val text-red-400">$${formatNum(pendiente)}</div><div>Por cobrar</div></div>
+    <div class="mens-stat yellow-glow"><div class="mens-stat-val text-yellow-400">$${formatNum(mensConf.valor)}</div><div>Valor mensual</div></div>
+  `;
+
+  document.getElementById('mensualidadesList').innerHTML = rows.map(r=>`
+    <div class="mens-card ${r.estado==='pagado'?'paid':'unpaid'}">
+      <div class="mens-player-info">
+        <div class="mens-photo">${r.player.foto?`<img src="${r.player.foto}"/>`:`<i class="fas fa-user-circle"></i>`}</div>
+        <div>
+          <div class="mens-player-name">${r.player.nombre}</div>
+          <div class="mens-player-pos">${r.player.posicion}</div>
+        </div>
+      </div>
+      <div class="mens-amount">$${formatNum(r.monto)}</div>
+      <div class="mens-status ${r.estado==='pagado'?'text-green-400':'text-red-400'}">
+        <i class="fas ${r.estado==='pagado'?'fa-circle-check':'fa-circle-xmark'}"></i>
+        ${r.estado==='pagado'?'Pagado':'Pendiente'}
+      </div>
+      <button class="mens-toggle-btn ${r.estado==='pagado'?'unpay-btn':'pay-btn'}" onclick="toggleMens('${r.key}','${r.player.id}',${r.monto},'${r.player.nombre}')">
+        ${r.estado==='pagado'?'<i class="fas fa-times"></i> Marcar Pendiente':'<i class="fas fa-check"></i> Marcar Pagado'}
+      </button>
+    </div>`).join('') || '<div class="empty-state col-span-full">No hay jugadores registrados</div>';
+}
+
+function toggleMens(key, playerId, monto, nombre) {
+  const allMens = S.mensualidades();
+  const idx = allMens.findIndex(m=>m.key===key);
+  const mes  = Number(document.getElementById('mesSelect').value);
+  const anio = Number(document.getElementById('anioSelect').value);
+
+  if (idx>=0) {
+    const newEstado = allMens[idx].estado==='pagado'?'pendiente':'pagado';
+    allMens[idx].estado = newEstado;
+    // Register movement
+    if (newEstado==='pagado') addAutoMovimiento('ingreso', monto, `Mensualidad ${MESES[mes-1]} ${anio} — ${nombre}`, nombre);
+    S.set('mensualidades', allMens);
+  } else {
+    allMens.push({ key, playerId, mes, anio, estado:'pagado', monto, fecha_pago:new Date().toISOString().split('T')[0] });
+    addAutoMovimiento('ingreso', monto, `Mensualidad ${MESES[mes-1]} ${anio} — ${nombre}`, nombre);
+    S.set('mensualidades', allMens);
+  }
+  renderMensualidades();
+}
+
+function marcarTodosPagados() {
+  const mes  = Number(document.getElementById('mesSelect').value);
+  const anio = Number(document.getElementById('anioSelect').value);
+  const players = S.players();
+  let allMens = S.mensualidades();
+  const conf = S.mensConfig();
+
+  players.forEach(p=>{
+    const key=`${p.id}_${anio}_${mes}`;
+    const idx=allMens.findIndex(m=>m.key===key);
+    if (idx>=0) { if(allMens[idx].estado!=='pagado'){allMens[idx].estado='pagado';addAutoMovimiento('ingreso',conf.valor,`Mensualidad ${MESES[mes-1]} ${anio} — ${p.nombre}`,p.nombre);} }
+    else { allMens.push({key,playerId:p.id,mes,anio,estado:'pagado',monto:conf.valor,fecha_pago:new Date().toISOString().split('T')[0]}); addAutoMovimiento('ingreso',conf.valor,`Mensualidad ${MESES[mes-1]} ${anio} — ${p.nombre}`,p.nombre); }
+  });
+  S.set('mensualidades', allMens);
+  showToast('Todos marcados como pagados ✓');
+  renderMensualidades();
+}
+
+function openMensualidadConfig() {
+  document.getElementById('mensValor').value = S.mensConfig().valor;
+  openModal('mensConfigModal');
+}
+
+function saveMensConfig() {
+  const v = Number(document.getElementById('mensValor').value);
+  if (!v||v<=0) { showToast('Valor inválido','error'); return; }
+  S.set('mensConfig', { valor: v });
+  showToast('Valor actualizado ✓');
+  closeModal('mensConfigModal');
+  renderMensualidades();
+}
+
+/* ══════════════════════════════════════════════════
+   UNIFORMES
+══════════════════════════════════════════════════ */
+function renderUniformes() {
+  const uniformes = S.uniformes();
+  const players = S.players();
+  const isAdmin = ['admin','tesorero'].includes(currentRole);
+
+  document.getElementById('uniformesList').innerHTML = uniformes.length
+    ? uniformes.map(u=>{
+        const p = players.find(x=>x.id===u.jugadorId);
+        return `
+        <div class="uniform-card ${u.estado==='pagado'?'paid':'unpaid'}">
+          <div class="uniform-header">
+            <div class="uniform-prenda"><i class="fas fa-shirt"></i> ${u.prenda}</div>
+            <div class="uniform-talla">Talla: ${u.talla}</div>
+          </div>
+          <div class="uniform-player">${p?p.nombre:'Jugador eliminado'}</div>
+          <div class="uniform-valor">$${formatNum(u.valor||0)}</div>
+          <div class="uniform-estado ${u.estado==='pagado'?'text-green-400':'text-red-400'}">
+            <i class="fas ${u.estado==='pagado'?'fa-circle-check':'fa-circle-xmark'}"></i>
+            ${u.estado==='pagado'?'Pagado':'Pendiente'}
+          </div>
+          ${isAdmin?`<div class="uniform-actions">
+            <button onclick="toggleUniform('${u.id}')" class="${u.estado==='pagado'?'unpay-btn':'pay-btn'} mens-toggle-btn">
+              ${u.estado==='pagado'?'Marcar Pendiente':'Marcar Pagado'}
+            </button>
+            <button onclick="deleteUniform('${u.id}')" class="del-btn"><i class="fas fa-trash"></i></button>
+          </div>`:''}
+        </div>`;
+      }).join('')
+    : '<div class="empty-state col-span-full">No hay uniformes asignados</div>';
+}
+
+function openUniformModal() {
+  const players = S.players();
+  document.getElementById('uJugador').innerHTML = players.map(p=>`<option value="${p.id}">${p.nombre}</option>`).join('');
+  document.getElementById('uValor').value='';
+  document.getElementById('uEstado').value='pendiente';
+  openModal('uniformModal');
+}
+
+function saveUniform() {
+  const jugadorId = document.getElementById('uJugador').value;
+  const prenda = document.getElementById('uPrenda').value;
+  const talla  = document.getElementById('uTalla').value;
+  const valor  = document.getElementById('uValor').value;
+  const estado = document.getElementById('uEstado').value;
+
+  const u = { id:uid(), jugadorId, prenda, talla, valor:Number(valor)||0, estado };
+  const uniformes = S.uniformes();
+  uniformes.push(u);
+  S.set('uniformes', uniformes);
+
+  if (estado==='pagado') {
+    const player = S.players().find(p=>p.id===jugadorId);
+    addAutoMovimiento('ingreso', u.valor, `Uniforme: ${prenda} — ${player?.nombre||''}`, player?.nombre||'');
+  }
+  showToast('Uniforme asignado ✓');
+  closeModal('uniformModal');
+  renderUniformes();
+}
+
+function toggleUniform(id) {
+  let uniformes = S.uniformes();
+  const idx = uniformes.findIndex(u=>u.id===id);
+  if (idx<0) return;
+  uniformes[idx].estado = uniformes[idx].estado==='pagado'?'pendiente':'pagado';
+  if (uniformes[idx].estado==='pagado') {
+    const p = S.players().find(x=>x.id===uniformes[idx].jugadorId);
+    addAutoMovimiento('ingreso', uniformes[idx].valor, `Uniforme: ${uniformes[idx].prenda} — ${p?.nombre||''}`, p?.nombre||'');
+  }
+  S.set('uniformes', uniformes);
+  renderUniformes();
+}
+
+function deleteUniform(id) {
+  if (!confirm('¿Eliminar este uniforme?')) return;
+  S.set('uniformes', S.uniformes().filter(u=>u.id!==id));
+  renderUniformes();
+}
+
+/* ══════════════════════════════════════════════════
+   TORNEOS
+══════════════════════════════════════════════════ */
+function renderTorneos() {
+  const torneos = S.torneos();
+  const isAdmin = ['admin','tesorero'].includes(currentRole);
+
+  document.getElementById('torneosList').innerHTML = torneos.length
+    ? torneos.map(t=>`
+      <div class="torneo-card">
+        <div class="torneo-trophy"><i class="fas fa-trophy"></i></div>
+        <div class="torneo-info">
+          <div class="torneo-name">${t.nombre}</div>
+          <div class="torneo-dates">${t.fechaInicio?formatDate(t.fechaInicio)+' →':''} ${t.fechaFin?formatDate(t.fechaFin):''}</div>
+          ${t.desc?`<div class="torneo-desc">${t.desc}</div>`:''}
+        </div>
+        <div class="torneo-valor">$${formatNum(t.valor)}<div class="text-xs text-gray-400">por jugador</div></div>
+        <div class="torneo-players-count">${S.players().length} jugadores</div>
+        ${isAdmin?`<div class="torneo-actions">
+          <button onclick="applyTorneoToAll('${t.id}')" class="btn-secondary text-xs py-1 px-2"><i class="fas fa-bolt"></i> Aplicar a Todos</button>
+          <button onclick="deleteTorneo('${t.id}')" class="del-btn"><i class="fas fa-trash"></i></button>
+        </div>`:''}
+      </div>`).join('')
+    : '<div class="empty-state col-span-full">No hay torneos creados</div>';
+}
+
+function openTorneoModal() {
+  ['tNombre','tDesc'].forEach(f=>document.getElementById(f).value='');
+  ['tValor','tFechaInicio','tFechaFin'].forEach(f=>document.getElementById(f).value='');
+  openModal('torneoModal');
+}
+
+function saveTorneo(applyAll) {
+  const nombre = document.getElementById('tNombre').value.trim();
+  const valor  = Number(document.getElementById('tValor').value);
+  if (!nombre || !valor) { showToast('Nombre y valor son obligatorios','error'); return; }
+  const t = {
+    id:uid(), nombre, valor,
+    fechaInicio: document.getElementById('tFechaInicio').value,
+    fechaFin:    document.getElementById('tFechaFin').value,
+    desc:        document.getElementById('tDesc').value,
+    creadoEn: new Date().toISOString().split('T')[0]
+  };
+  const torneos = S.torneos();
+  torneos.push(t);
+  S.set('torneos', torneos);
+
+  if (applyAll) applyTorneoToAll(t.id, true);
+
+  showToast(applyAll?'Torneo creado y deuda aplicada a todos ✓':'Torneo creado ✓');
+  closeModal('torneoModal');
+  renderTorneos();
+}
+
+function applyTorneoToAll(torneoId, silent=false) {
+  const torneo = S.torneos().find(t=>t.id===torneoId);
+  if (!torneo) return;
+  const players = S.players();
+  let movs = S.movimientos();
+  players.forEach(p=>{
+    movs.push({
+      id:uid(), tipo:'egreso', monto: torneo.valor,
+      concepto:`Inscripción Torneo: ${torneo.nombre}`,
+      fecha: new Date().toISOString().split('T')[0],
+      relacion: p.nombre,
+      fecha_reg: new Date().toISOString()
+    });
+  });
+  S.set('movimientos', movs);
+  if (!silent) showToast(`Deuda de $${formatNum(torneo.valor)} aplicada a ${players.length} jugadores ✓`);
+}
+
+function deleteTorneo(id) {
+  if (!confirm('¿Eliminar este torneo?')) return;
+  S.set('torneos', S.torneos().filter(t=>t.id!==id));
+  renderTorneos();
+}
+
+/* ══════════════════════════════════════════════════
+   MOVIMIENTOS
+══════════════════════════════════════════════════ */
+function renderMovimientos() {
+  const movs = S.movimientos();
+  const query = document.getElementById('searchMov').value.toLowerCase();
+  const filtered = movs.filter(m=>!query||m.concepto.toLowerCase().includes(query)||m.relacion?.toLowerCase().includes(query));
+  const sorted = [...filtered].sort((a,b)=>b.fecha_reg>a.fecha_reg?1:-1);
+
+  const totalIng = movs.filter(m=>m.tipo==='ingreso').reduce((a,m)=>a+Number(m.monto),0);
+  const totalEgr = movs.filter(m=>m.tipo==='egreso').reduce((a,m)=>a+Number(m.monto),0);
+
+  document.getElementById('movTotals').innerHTML = `
+    <div class="mov-total-item green-glow"><i class="fas fa-arrow-down text-green-400"></i><div>Ingresos</div><div class="mov-total-val text-green-400">+$${formatNum(totalIng)}</div></div>
+    <div class="mov-total-item red-glow"><i class="fas fa-arrow-up text-red-400"></i><div>Egresos</div><div class="mov-total-val text-red-400">-$${formatNum(totalEgr)}</div></div>
+    <div class="mov-total-item blue-glow"><i class="fas fa-scale-balanced text-blue-400"></i><div>Balance</div><div class="mov-total-val ${totalIng-totalEgr>=0?'text-green-400':'text-red-400'}">${totalIng-totalEgr>=0?'+':''} $${formatNum(Math.abs(totalIng-totalEgr))}</div></div>
+  `;
+
+  document.getElementById('movimientosList').innerHTML = sorted.length
+    ? sorted.map(m=>`
+      <div class="mov-item">
+        <div class="mov-type-icon ${m.tipo==='ingreso'?'income-icon':'expense-icon'}">
+          <i class="fas ${m.tipo==='ingreso'?'fa-arrow-down':'fa-arrow-up'}"></i>
+        </div>
+        <div class="mov-details">
+          <div class="mov-concepto">${m.concepto}</div>
+          <div class="mov-meta">${formatDate(m.fecha)} ${m.relacion?`— ${m.relacion}`:''}</div>
+        </div>
+        <div class="mov-amount ${m.tipo==='ingreso'?'text-green-400':'text-red-400'}">
+          ${m.tipo==='ingreso'?'+':'-'}$${formatNum(m.monto)}
+        </div>
+        <button onclick="deleteMovimiento('${m.id}')" class="del-btn ml-2"><i class="fas fa-trash"></i></button>
+      </div>`).join('')
+    : '<div class="empty-state">No hay movimientos registrados</div>';
+}
+
+function filterMovimientos() { renderMovimientos(); }
+
+function openMovimientoModal() {
+  document.getElementById('movTipo').value='ingreso';
+  document.getElementById('movMonto').value='';
+  document.getElementById('movConcepto').value='';
+  document.getElementById('movFecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('movRelacion').value='';
+  openModal('movimientoModal');
+}
+
+function saveMovimiento() {
+  const monto = Number(document.getElementById('movMonto').value);
+  const concepto = document.getElementById('movConcepto').value.trim();
+  if (!monto||!concepto) { showToast('Monto y concepto son obligatorios','error'); return; }
+  const mov = {
+    id:uid(),
+    tipo: document.getElementById('movTipo').value,
+    monto,
+    concepto,
+    fecha: document.getElementById('movFecha').value,
+    relacion: document.getElementById('movRelacion').value,
+    fecha_reg: new Date().toISOString()
+  };
+  const movs = S.movimientos();
+  movs.push(mov);
+  S.set('movimientos', movs);
+  showToast('Movimiento registrado ✓');
+  closeModal('movimientoModal');
+  renderMovimientos();
+}
+
+function deleteMovimiento(id) {
+  if (!confirm('¿Eliminar este movimiento?')) return;
+  S.set('movimientos', S.movimientos().filter(m=>m.id!==id));
+  renderMovimientos();
+}
+
+function addAutoMovimiento(tipo, monto, concepto, relacion='') {
+  const movs = S.movimientos();
+  movs.push({ id:uid(), tipo, monto:Number(monto), concepto, fecha:new Date().toISOString().split('T')[0], relacion, fecha_reg:new Date().toISOString() });
+  S.set('movimientos', movs);
+}
+
+/* ══════════════════════════════════════════════════
+   TIENDA
+══════════════════════════════════════════════════ */
+function renderTienda() {
+  const productos = S.productos();
+  const isAdmin = currentRole==='admin';
+  document.getElementById('btnAddProduct').style.display = isAdmin?'':'none';
+  updateCartBadge();
+
+  document.getElementById('productosGrid').innerHTML = productos.length
+    ? productos.map(p=>`
+      <div class="product-card">
+        <div class="product-img">
+          ${p.img?`<img src="${p.img}"/>`:`<i class="fas fa-shirt fa-3x text-blue-500 opacity-50"></i>`}
+          <div class="product-category">${p.categoria}</div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">${p.nombre}</div>
+          <div class="product-desc">${p.desc||''}</div>
+          <div class="product-footer">
+            <div class="product-price">$${formatNum(p.precio)}</div>
+            <div class="product-stock ${p.stock>0?'text-green-400':'text-red-400'}">
+              <i class="fas fa-box"></i> ${p.stock} und
+            </div>
+          </div>
+          <div class="product-actions">
+            <button class="btn-primary w-full" onclick="addToCart('${p.id}')" ${p.stock<=0?'disabled':''}>
+              <i class="fas fa-cart-plus"></i> Agregar al carrito
+            </button>
+            ${isAdmin?`<div class="flex gap-1 mt-1">
+              <button onclick="editProduct('${p.id}')" class="btn-secondary flex-1 text-xs"><i class="fas fa-pen"></i></button>
+              <button onclick="deleteProduct('${p.id}')" class="del-btn flex-1 text-xs"><i class="fas fa-trash"></i></button>
+            </div>`:''}
+          </div>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state col-span-full">No hay productos en la tienda</div>';
+}
+
+function addToCart(prodId) {
+  const prod = S.productos().find(p=>p.id===prodId);
+  if (!prod||prod.stock<=0) { showToast('Sin stock disponible','error'); return; }
+  let cart = S.cart();
+  const idx = cart.findIndex(c=>c.prodId===prodId);
+  if (idx>=0) cart[idx].qty+=1;
+  else cart.push({ prodId, qty:1 });
+  S.set('cart', cart);
+  updateCartBadge();
+  showToast(`${prod.nombre} agregado al carrito ✓`);
+}
+
+function updateCartBadge() {
+  const total = S.cart().reduce((a,c)=>a+c.qty,0);
+  document.getElementById('cartCount').textContent=total;
+}
+
+function openCartModal() {
+  const cart = S.cart();
+  const productos = S.productos();
+  let total = 0;
+
+  if (!cart.length) {
+    document.getElementById('cartItems').innerHTML='<div class="empty-state">El carrito está vacío</div>';
+    document.getElementById('cartTotal').innerHTML='';
+  } else {
+    document.getElementById('cartItems').innerHTML = cart.map(c=>{
+      const p = productos.find(x=>x.id===c.prodId);
+      if (!p) return '';
+      const sub = p.precio*c.qty;
+      total+=sub;
+      return `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${p.nombre}</div>
+            <div class="cart-item-price">$${formatNum(p.precio)} c/u</div>
+          </div>
+          <div class="cart-item-controls">
+            <button onclick="changeQty('${c.prodId}',-1)" class="qty-btn">−</button>
+            <span class="qty-val">${c.qty}</span>
+            <button onclick="changeQty('${c.prodId}',1)" class="qty-btn">+</button>
+          </div>
+          <div class="cart-item-sub">$${formatNum(sub)}</div>
+          <button onclick="removeFromCart('${c.prodId}')" class="del-btn"><i class="fas fa-trash"></i></button>
+        </div>`;
+    }).join('');
+    document.getElementById('cartTotal').innerHTML=`<div class="cart-total-row">TOTAL: <span class="text-blue-400 font-bold">$${formatNum(total)}</span></div>`;
+  }
+  openModal('cartModal');
+}
+
+function changeQty(prodId, delta) {
+  let cart = S.cart();
+  const idx = cart.findIndex(c=>c.prodId===prodId);
+  if (idx<0) return;
+  cart[idx].qty = Math.max(1, cart[idx].qty+delta);
+  S.set('cart', cart);
+  openCartModal();
+}
+
+function removeFromCart(prodId) {
+  S.set('cart', S.cart().filter(c=>c.prodId!==prodId));
+  openCartModal();
+  updateCartBadge();
+}
+
+function clearCart() {
+  S.set('cart',[]);
+  closeModal('cartModal');
+  updateCartBadge();
+  renderTienda();
+}
+
+function checkoutCart() {
+  const cart = S.cart();
+  const productos = S.productos();
+  if (!cart.length) { showToast('El carrito está vacío','warning'); return; }
+
+  let total=0;
+  let prods = [...productos];
+  cart.forEach(c=>{
+    const idx=prods.findIndex(p=>p.id===c.prodId);
+    if(idx>=0){ prods[idx].stock=Math.max(0,prods[idx].stock-c.qty); total+=prods[idx].precio*c.qty; }
+  });
+  S.set('productos', prods);
+  addAutoMovimiento('ingreso', total, `Venta Tienda (${cart.length} productos)`, 'Tienda');
+  S.set('cart',[]);
+  updateCartBadge();
+  showToast(`Compra finalizada. Total: $${formatNum(total)} ✓`);
+  closeModal('cartModal');
+  renderTienda();
+}
+
+function openProductModal(id=null) {
+  editingProductId=id;
+  ['prodNombre','prodPrecio','prodStock','prodDesc'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('prodCategoria').value='Camisetas';
+  document.getElementById('prodImgPreview').classList.add('hidden');
+  document.getElementById('prodImgPlaceholder').classList.remove('hidden');
+  document.getElementById('prodImgPreview').src='';
+  document.getElementById('prodStock').value='10';
+
+  if (id) {
+    const p = S.productos().find(x=>x.id===id);
+    if (p) {
+      document.getElementById('prodNombre').value=p.nombre;
+      document.getElementById('prodPrecio').value=p.precio;
+      document.getElementById('prodStock').value=p.stock;
+      document.getElementById('prodDesc').value=p.desc||'';
+      document.getElementById('prodCategoria').value=p.categoria;
+      if (p.img) {
+        document.getElementById('prodImgPreview').src=p.img;
+        document.getElementById('prodImgPreview').classList.remove('hidden');
+        document.getElementById('prodImgPlaceholder').classList.add('hidden');
+      }
+    }
+  }
+  openModal('productModal');
+}
+
+function editProduct(id) { openProductModal(id); }
+
+function saveProduct() {
+  const nombre=document.getElementById('prodNombre').value.trim();
+  const precio=Number(document.getElementById('prodPrecio').value);
+  if (!nombre||!precio) { showToast('Nombre y precio obligatorios','error'); return; }
+  const prod = {
+    id: editingProductId||uid(), nombre, precio,
+    categoria: document.getElementById('prodCategoria').value,
+    stock: Number(document.getElementById('prodStock').value)||0,
+    desc: document.getElementById('prodDesc').value,
+    img: document.getElementById('prodImgPreview').src||''
+  };
+  if (prod.img===window.location.href) prod.img='';
+  let productos = S.productos();
+  if (editingProductId) productos=productos.map(p=>p.id===editingProductId?prod:p);
+  else productos.push(prod);
+  S.set('productos',productos);
+  showToast('Producto guardado ✓');
+  closeModal('productModal');
+  renderTienda();
+}
+
+function deleteProduct(id) {
+  if (!confirm('¿Eliminar este producto?')) return;
+  S.set('productos',S.productos().filter(p=>p.id!==id));
+  renderTienda();
+}
+
+function previewProdImg(input) {
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('prodImgPreview').src=e.target.result;
+    document.getElementById('prodImgPreview').classList.remove('hidden');
+    document.getElementById('prodImgPlaceholder').classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ══════════════════════════════════════════════════
+   REPORTES
+══════════════════════════════════════════════════ */
+function generateReport(type) {
+  const players = S.players();
+  const movs = S.movimientos();
+  const mensualidades = S.mensualidades();
+  let title='', html='';
+  const now = new Date().toLocaleDateString('es-CO');
+
+  if (type==='deudas') {
+    title='Reporte de Deudas';
+    const deudores = [];
+    players.forEach(p=>{
+      const mens = mensualidades.filter(m=>m.playerId===p.id&&m.estado==='pendiente');
+      const unis = S.uniformes().filter(u=>u.jugadorId===p.id&&u.estado==='pendiente');
+      if (mens.length||unis.length) {
+        const total = mens.reduce((a,m)=>a+Number(m.monto||S.mensConfig().valor),0)+unis.reduce((a,u)=>a+Number(u.valor||0),0);
+        deudores.push({p, total, mens:mens.length, unis:unis.length});
+      }
+    });
+    html=`<div class="report-header"><h2>EMBAJADORES FC — Reporte de Deudas</h2><p>Generado: ${now}</p></div>
+    <table class="report-table"><thead><tr><th>Jugador</th><th>Posición</th><th>Mensualidades</th><th>Uniformes</th><th>Total Deuda</th></tr></thead>
+    <tbody>${deudores.map(d=>`<tr><td>${d.p.nombre}</td><td>${d.p.posicion}</td><td>${d.mens}</td><td>${d.unis}</td><td class="text-red-400 font-bold">$${formatNum(d.total)}</td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-green-400">¡Sin deudas registradas!</td></tr>'}</tbody></table>`;
+  }
+  else if (type==='pagos') {
+    title='Reporte de Pagos';
+    const ingresos = movs.filter(m=>m.tipo==='ingreso').sort((a,b)=>b.fecha>a.fecha?1:-1);
+    const total = ingresos.reduce((a,m)=>a+Number(m.monto),0);
+    html=`<div class="report-header"><h2>EMBAJADORES FC — Reporte de Pagos</h2><p>Generado: ${now}</p></div>
+    <table class="report-table"><thead><tr><th>Fecha</th><th>Concepto</th><th>Relacionado</th><th>Monto</th></tr></thead>
+    <tbody>${ingresos.map(m=>`<tr><td>${formatDate(m.fecha)}</td><td>${m.concepto}</td><td>${m.relacion||'—'}</td><td class="text-green-400">+$${formatNum(m.monto)}</td></tr>`).join('')}
+    <tr class="report-total"><td colspan="3"><strong>TOTAL INGRESOS</strong></td><td class="text-green-400 font-bold">$${formatNum(total)}</td></tr></tbody></table>`;
+  }
+  else if (type==='plantilla') {
+    title='Lista de Plantilla';
+    html=`<div class="report-header"><h2>EMBAJADORES FC — Plantilla Oficial</h2><p>Generado: ${now} | ${players.length} jugadores</p></div>
+    <table class="report-table"><thead><tr><th>#</th><th>Nombre</th><th>Posición</th><th>Edad</th><th>Pie</th><th>OVR</th></tr></thead>
+    <tbody>${players.map(p=>{
+      const ovr=Math.round(Object.values(p.stats||{}).reduce((a,b)=>a+b,0)/6)||70;
+      return `<tr><td>${p.numero||'—'}</td><td>${p.nombre}</td><td>${p.posicion}</td><td>${p.edad||'—'}</td><td>${p.pie}</td><td class="text-blue-400 font-bold">${ovr}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  else if (type==='movimientos') {
+    title='Extracto Financiero';
+    const totalIng=movs.filter(m=>m.tipo==='ingreso').reduce((a,m)=>a+Number(m.monto),0);
+    const totalEgr=movs.filter(m=>m.tipo==='egreso').reduce((a,m)=>a+Number(m.monto),0);
+    html=`<div class="report-header"><h2>EMBAJADORES FC — Extracto Financiero</h2><p>Generado: ${now}</p></div>
+    <div class="report-summary"><span class="text-green-400">Ingresos: $${formatNum(totalIng)}</span> &nbsp;|&nbsp; <span class="text-red-400">Egresos: $${formatNum(totalEgr)}</span> &nbsp;|&nbsp; <span class="${totalIng-totalEgr>=0?'text-blue-400':'text-red-400'}">Balance: $${formatNum(totalIng-totalEgr)}</span></div>
+    <table class="report-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Relacionado</th><th>Monto</th></tr></thead>
+    <tbody>${[...movs].sort((a,b)=>b.fecha>a.fecha?1:-1).map(m=>`<tr>
+      <td>${formatDate(m.fecha)}</td>
+      <td class="${m.tipo==='ingreso'?'text-green-400':'text-red-400'}">${m.tipo==='ingreso'?'↓ Ingreso':'↑ Egreso'}</td>
+      <td>${m.concepto}</td><td>${m.relacion||'—'}</td>
+      <td class="${m.tipo==='ingreso'?'text-green-400':'text-red-400'}">${m.tipo==='ingreso'?'+':'-'}$${formatNum(m.monto)}</td>
+    </tr>`).join('')}</tbody></table>`;
+  }
+
+  document.getElementById('reportModalTitle').textContent=title;
+  document.getElementById('reportModalContent').innerHTML=html;
+  openModal('reportModal');
+}
+
+function printReport() {
+  const content = document.getElementById('reportModalContent').innerHTML;
+  const w = window.open('','_blank');
+  w.document.write(`<html><head><title>Reporte Embajadores FC</title>
+  <style>body{font-family:Arial,sans-serif;color:#111;padding:20px}.report-header h2{font-size:1.4rem;font-weight:bold}.report-table{width:100%;border-collapse:collapse;margin-top:16px}.report-table th,.report-table td{border:1px solid #ccc;padding:8px;text-align:left}.report-table th{background:#1e3a5f;color:white}.report-total td{font-weight:bold;background:#f5f5f5}.text-green-400{color:#16a34a}.text-red-400{color:#dc2626}.text-blue-400{color:#2563eb}.report-summary{margin:12px 0;font-size:1rem;font-weight:bold}</style>
+  </head><body>${content}</body></html>`);
+  w.document.close(); w.print();
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL HELPERS
+══════════════════════════════════════════════════ */
+function openModal(id) {
+  const m=document.getElementById(id);
+  m.classList.remove('hidden');
+  requestAnimationFrame(()=>m.classList.add('modal-visible'));
+}
+function closeModal(id) {
+  const m=document.getElementById(id);
+  m.classList.remove('modal-visible');
+  setTimeout(()=>m.classList.add('hidden'),200);
+}
+function closeModalOutside(e,id) {
+  if(e.target===document.getElementById(id)) closeModal(id);
+}
+
+/* ══════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════ */
+let toastTimer=null;
+function showToast(msg, type='success') {
+  const t=document.getElementById('toast');
+  const colors={success:'toast-success',error:'toast-error',warning:'toast-warning',info:'toast-info'};
+  const icons={success:'fa-circle-check',error:'fa-circle-xmark',warning:'fa-triangle-exclamation',info:'fa-circle-info'};
+  t.className='toast '+colors[type];
+  t.innerHTML=`<i class="fas ${icons[type]}"></i> ${msg}`;
+  t.classList.remove('hidden');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.add('hidden'),3200);
+}
+
+/* ══════════════════════════════════════════════════
+   STORAGE HELPERS EXTRA
+══════════════════════════════════════════════════ */
+// Contraseñas se guardan en localStorage (en producción usarías hash)
+function getPWDS() {
+  const saved = localStorage.getItem('emb_passwords');
+  return saved ? JSON.parse(saved) : { admin:'Embajadores2026', tesorero:'Tesorero123', jugador:'Jugador123' };
+}
+// Inyectar contraseñas vivas en el objeto PASSWORDS
+function syncPasswords() {
+  const p = getPWDS();
+  PASSWORDS.admin    = p.admin;
+  PASSWORDS.tesorero = p.tesorero;
+  PASSWORDS.jugador  = p.jugador;
+}
+
+/* ══════════════════════════════════════════════════
+   CONTRASEÑAS
+══════════════════════════════════════════════════ */
+function openPasswordModal() {
+  if (currentRole !== 'admin') { showToast('Solo el administrador puede cambiar contraseñas','error'); return; }
+  // Limpiar campos
+  ['pwdAdmin','pwdAdminC','pwdTesorero','pwdTesoreroC','pwdJugador','pwdJugadorC'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  openModal('passwordModal');
+}
+
+function savePasswords() {
+  const current = getPWDS();
+  let changed = 0;
+  const roles = [
+    { new: document.getElementById('pwdAdmin').value,     conf: document.getElementById('pwdAdminC').value,     key:'admin',    label:'Admin' },
+    { new: document.getElementById('pwdTesorero').value,  conf: document.getElementById('pwdTesoreroC').value,  key:'tesorero', label:'Tesorero' },
+    { new: document.getElementById('pwdJugador').value,   conf: document.getElementById('pwdJugadorC').value,   key:'jugador',  label:'Jugador' },
+  ];
+  for (const r of roles) {
+    if (!r.new && !r.conf) continue; // Sin cambio para este rol
+    if (r.new.length < 6) { showToast(`${r.label}: la contraseña debe tener al menos 6 caracteres`, 'error'); return; }
+    if (r.new !== r.conf)  { showToast(`${r.label}: las contraseñas no coinciden`, 'error'); return; }
+    current[r.key] = r.new;
+    changed++;
+  }
+  if (!changed) { showToast('No escribiste ninguna contraseña nueva', 'warning'); return; }
+  localStorage.setItem('emb_passwords', JSON.stringify(current));
+  syncPasswords();
+  showToast(`${changed} contraseña(s) actualizada(s) ✓`);
+  closeModal('passwordModal');
+}
+
+/* ══════════════════════════════════════════════════
+   AFICIONADOS
+══════════════════════════════════════════════════ */
+let editingFanId = null;
+
+function renderAficionados() {
+  const fans = S.get('aficionados', []);
+  const query = (document.getElementById('searchAficionado').value||'').toLowerCase();
+  const filtered = fans.filter(f=> !query ||
+    f.nombre.toLowerCase().includes(query) ||
+    (f.ciudad||'').toLowerCase().includes(query) ||
+    (f.membresia||'').toLowerCase().includes(query)
+  );
+
+  // Stats
+  const total  = fans.length;
+  const vip    = fans.filter(f=>f.membresia==='VIP').length;
+  const socios = fans.filter(f=>f.membresia==='Socio').length;
+  const palco  = fans.filter(f=>f.membresia==='Palco').length;
+  document.getElementById('fansStatsRow').innerHTML = `
+    <div class="fan-stat blue-glow"><div class="fan-stat-val">${total}</div><div>Total</div></div>
+    <div class="fan-stat yellow-glow"><div class="fan-stat-val text-yellow-400">${vip}</div><div>VIP</div></div>
+    <div class="fan-stat green-glow"><div class="fan-stat-val text-green-400">${socios}</div><div>Socios</div></div>
+    <div class="fan-stat" style="box-shadow:0 0 20px rgba(168,85,247,0.1);border-color:rgba(168,85,247,0.2)"><div class="fan-stat-val" style="color:#c084fc">${palco}</div><div>Palco</div></div>
+  `;
+
+  const isAdmin = ['admin','tesorero'].includes(currentRole);
+  document.getElementById('aficionadosGrid').innerHTML = filtered.length
+    ? filtered.map(f=>{
+        const mbColors = {General:'var(--blue3)',VIP:'#facc15',Socio:'var(--green)',Palco:'#c084fc'};
+        return `
+        <div class="fan-card">
+          <div class="fan-card-header">
+            <div class="fan-avatar">
+              ${f.foto ? `<img src="${f.foto}"/>` : `<i class="fas fa-user-circle"></i>`}
+            </div>
+            ${isAdmin?`<div class="fan-card-actions">
+              <button onclick="editAficionado('${f.id}')" title="Editar"><i class="fas fa-pen"></i></button>
+              <button onclick="deleteAficionado('${f.id}')" class="del-btn" title="Eliminar"><i class="fas fa-trash"></i></button>
+            </div>`:''}
+          </div>
+          <div class="fan-name">${f.nombre}</div>
+          <div class="fan-membresia" style="color:${mbColors[f.membresia]||'var(--blue3)'}">
+            <i class="fas fa-id-card"></i> ${f.membresia||'General'}
+          </div>
+          <div class="fan-meta">
+            ${f.ciudad?`<span><i class="fas fa-map-marker-alt"></i> ${f.ciudad}</span>`:''}
+            ${f.telefono?`<span><i class="fas fa-phone"></i> ${f.telefono}</span>`:''}
+            ${f.email?`<span><i class="fas fa-envelope"></i> ${f.email}</span>`:''}
+          </div>
+          ${f.documento?`<div class="fan-doc"><i class="fas fa-id-badge"></i> ${f.documento}</div>`:''}
+        </div>`;
+      }).join('')
+    : '<div class="empty-state col-span-full">No hay aficionados registrados</div>';
+}
+
+function filterAficionados() { renderAficionados(); }
+
+function openAficionadoModal(id=null) {
+  editingFanId = id;
+  document.getElementById('aficionadoModalTitle').innerHTML = id
+    ? '<i class="fas fa-pen"></i> &nbsp;Editar Aficionado'
+    : '<i class="fas fa-person"></i> &nbsp;Registrar Aficionado';
+  ['afNombre','afDocumento','afTelefono','afEmail','afCiudad'].forEach(f=>document.getElementById(f).value='');
+  document.getElementById('afMembresia').value='General';
+  document.getElementById('afFotoPreview').classList.add('hidden');
+  document.getElementById('afPhotoPlaceholder').classList.remove('hidden');
+  document.getElementById('afFotoPreview').src='';
+  if (id) {
+    const f = S.get('aficionados',[]).find(x=>x.id===id);
+    if (f) {
+      document.getElementById('afNombre').value    = f.nombre;
+      document.getElementById('afDocumento').value = f.documento||'';
+      document.getElementById('afTelefono').value  = f.telefono||'';
+      document.getElementById('afEmail').value     = f.email||'';
+      document.getElementById('afCiudad').value    = f.ciudad||'';
+      document.getElementById('afMembresia').value = f.membresia||'General';
+      if (f.foto) {
+        document.getElementById('afFotoPreview').src = f.foto;
+        document.getElementById('afFotoPreview').classList.remove('hidden');
+        document.getElementById('afPhotoPlaceholder').classList.add('hidden');
+      }
+    }
+  }
+  openModal('aficionadoModal');
+}
+
+function editAficionado(id) { openAficionadoModal(id); }
+
+function saveAficionado() {
+  const nombre = document.getElementById('afNombre').value.trim();
+  if (!nombre) { showToast('El nombre es obligatorio','error'); return; }
+  const src = document.getElementById('afFotoPreview').src;
+  const fan = {
+    id: editingFanId || uid(),
+    nombre,
+    documento:  document.getElementById('afDocumento').value,
+    telefono:   document.getElementById('afTelefono').value,
+    email:      document.getElementById('afEmail').value,
+    ciudad:     document.getElementById('afCiudad').value,
+    membresia:  document.getElementById('afMembresia').value,
+    foto:       (src && src !== window.location.href) ? src : '',
+    registrado: new Date().toISOString().split('T')[0]
+  };
+  let fans = S.get('aficionados',[]);
+  if (editingFanId) fans = fans.map(f=>f.id===editingFanId?fan:f);
+  else fans.push(fan);
+  S.set('aficionados', fans);
+  showToast(editingFanId?'Aficionado actualizado ✓':'Aficionado registrado ✓');
+  closeModal('aficionadoModal');
+  renderAficionados();
+}
+
+function deleteAficionado(id) {
+  if (!confirm('¿Eliminar este aficionado?')) return;
+  S.set('aficionados', S.get('aficionados',[]).filter(f=>f.id!==id));
+  renderAficionados();
+}
+
+function previewAfFoto(input) {
+  const file = input.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('afFotoPreview').src = e.target.result;
+    document.getElementById('afFotoPreview').classList.remove('hidden');
+    document.getElementById('afPhotoPlaceholder').classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ══════════════════════════════════════════════════
+   ESTADIO Y BOLETAS
+══════════════════════════════════════════════════ */
+function getEstadioConfig() {
+  return S.get('estadioConfig', {
+    nombre:'Estadio del Club',
+    capacidad:5000,
+    direccion:'Sin definir',
+    zonas:[
+      { id:'z1', nombre:'General',   precio:15000, aforo:3000, color:'#3b82f6' },
+      { id:'z2', nombre:'Preferencia',precio:30000, aforo:1500, color:'#22c55e' },
+      { id:'z3', nombre:'VIP',       precio:60000, aforo:400,  color:'#facc15' },
+      { id:'z4', nombre:'Palco',     precio:120000,aforo:100,  color:'#c084fc' },
+    ]
+  });
+}
+
+function getNextMatch() {
+  const todayStr = new Date().toISOString().split('T')[0];
+  return S.matches()
+    .filter(m=>m.fecha>=todayStr)
+    .sort((a,b)=>a.fecha>b.fecha?1:-1)[0] || null;
+}
+
+function getBoletas() { return S.get('boletas',[]); }
+
+function renderEstadio() {
+  const isAdmin = ['admin','tesorero'].includes(currentRole);
+  const cfg    = getEstadioConfig();
+  const match  = getNextMatch();
+  const boletas= getBoletas();
+
+  // Config bar
+  document.getElementById('estadioConfigBar').style.display = isAdmin ? 'flex' : 'none';
+  document.getElementById('estadioInfoBadge').innerHTML = `
+    <span class="estadio-name-badge"><i class="fas fa-building-columns"></i> ${cfg.nombre}</span>
+    <span class="text-xs text-gray-400 ml-2"><i class="fas fa-people-group"></i> Capacidad: ${formatNum(cfg.capacidad)}</span>
+  `;
+
+  // Hero partido próximo
+  const hero = document.getElementById('nextMatchHero');
+  if (!match) {
+    hero.innerHTML=`<div class="no-match-hero">
+      <i class="fas fa-calendar-xmark fa-3x"></i>
+      <div>No hay partidos próximos programados</div>
+      <div class="text-xs text-gray-400 mt-1">Ve a <strong>Calendario</strong> y agrega un partido para habilitar la venta de boletas.</div>
+    </div>`;
+  } else {
+    // Countdown
+    const matchDate = new Date(match.fecha+'T'+(match.hora||'15:00')+':00');
+    const now = new Date();
+    const diff = matchDate - now;
+    let countdownStr = '';
+    if (diff > 0) {
+      const days  = Math.floor(diff/86400000);
+      const hours = Math.floor((diff%86400000)/3600000);
+      const mins  = Math.floor((diff%3600000)/60000);
+      countdownStr = `<div class="match-countdown">
+        <div class="countdown-block"><span>${days}</span><label>Días</label></div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-block"><span>${hours}</span><label>Horas</label></div>
+        <div class="countdown-sep">:</div>
+        <div class="countdown-block"><span>${mins}</span><label>Min</label></div>
+      </div>`;
+    } else {
+      countdownStr = `<div class="match-countdown-live"><i class="fas fa-circle-dot"></i> ¡PARTIDO EN CURSO!</div>`;
+    }
+
+    const boletasPartido = boletas.filter(b=>b.matchId===match.fecha+'_'+match.rival);
+    const totalBoletas = boletasPartido.reduce((a,b)=>a+Number(b.cantidad),0);
+    const totalRecaudo = boletasPartido.reduce((a,b)=>a+Number(b.total),0);
+
+    hero.innerHTML=`
+      <div class="next-match-card">
+        <div class="next-match-tag"><i class="fas fa-bolt"></i> PRÓXIMO PARTIDO</div>
+        <div class="next-match-teams">
+          <div class="team-side">
+            <div class="team-shield home"><i class="fas fa-shield-halved"></i></div>
+            <div class="team-name">EMBAJADORES FC</div>
+            <div class="team-cond">LOCAL</div>
+          </div>
+          <div class="vs-big">VS</div>
+          <div class="team-side">
+            <div class="team-shield away"><i class="fas fa-shield"></i></div>
+            <div class="team-name">${match.rival.toUpperCase()}</div>
+            <div class="team-cond">${match.condicion==='Local'?'VISITANTE':'LOCAL'}</div>
+          </div>
+        </div>
+        <div class="next-match-info">
+          <span><i class="fas fa-calendar"></i> ${formatDate(match.fecha)}</span>
+          ${match.hora?`<span><i class="fas fa-clock"></i> ${match.hora}</span>`:''}
+          ${match.lugar?`<span><i class="fas fa-map-marker-alt"></i> ${match.lugar||cfg.nombre}</span>`:''}
+          <span class="match-type-badge">${match.tipo}</span>
+        </div>
+        ${countdownStr}
+        ${isAdmin?`<div class="hero-sales-summary">
+          <div class="hero-sale-stat"><span>${totalBoletas}</span><label>Boletas vendidas</label></div>
+          <div class="hero-sale-stat"><span>$${formatNum(totalRecaudo)}</span><label>Recaudado</label></div>
+        </div>`:''}
+      </div>`;
+  }
+
+  // Zonas
+  const zonasEl = document.getElementById('zonasGrid');
+  if (!match) {
+    zonasEl.innerHTML = '';
+  } else {
+    const matchKey = match.fecha+'_'+match.rival;
+    zonasEl.innerHTML = `<div class="zonas-title"><i class="fas fa-map"></i> Zonas del Estadio — Compra tu Boleta</div>
+      <div class="zonas-cards">` +
+      cfg.zonas.map(z=>{
+        const vendidas = boletas.filter(b=>b.matchId===matchKey&&b.zona===z.id).reduce((a,b)=>a+Number(b.cantidad),0);
+        const disponibles = Math.max(0, z.aforo - vendidas);
+        const pct = Math.round((vendidas/z.aforo)*100);
+        return `
+        <div class="zona-card" style="--zona-color:${z.color}">
+          <div class="zona-color-bar" style="background:${z.color}"></div>
+          <div class="zona-name">${z.nombre}</div>
+          <div class="zona-precio">$${formatNum(z.precio)}</div>
+          <div class="zona-aforo-bar">
+            <div class="zona-aforo-fill" style="width:${pct}%;background:${z.color}"></div>
+          </div>
+          <div class="zona-aforo-txt">
+            <span>${vendidas} vendidas</span>
+            <span>${disponibles} disponibles</span>
+          </div>
+          <button class="btn-primary w-full mt-2" ${disponibles<=0?'disabled':''} onclick="openBoletaModal('${z.id}')">
+            ${disponibles<=0?'<i class="fas fa-ban"></i> Agotado':'<i class="fas fa-ticket"></i> Comprar'}
+          </button>
+        </div>`;
+      }).join('') + '</div>';
+  }
+
+  // Boletas vendidas (admin/tesorero)
+  const bvSection = document.getElementById('boletasVendidasSection');
+  bvSection.style.display = isAdmin ? '' : 'none';
+  if (isAdmin) {
+    const sorted = [...boletas].sort((a,b)=>b.fecha>a.fecha?1:-1);
+    document.getElementById('boletasVendidasList').innerHTML = sorted.length
+      ? sorted.map(b=>{
+          const z = getEstadioConfig().zonas.find(x=>x.id===b.zona);
+          return `
+          <div class="boleta-item">
+            <div class="boleta-item-icon" style="background:${z?z.color+'22':'#3b82f622'};color:${z?z.color:'#3b82f6'}">
+              <i class="fas fa-ticket"></i>
+            </div>
+            <div class="boleta-item-info">
+              <div class="boleta-buyer">${b.nombre}</div>
+              <div class="boleta-meta">${z?z.nombre:'Zona'} · ${b.cantidad} boleta(s) · ${formatDate(b.fecha)}</div>
+              ${b.matchRival?`<div class="boleta-match-tag">vs ${b.matchRival}</div>`:''}
+            </div>
+            <div class="boleta-item-total">$${formatNum(b.total)}</div>
+            <button onclick="deleteBoleta('${b.id}')" class="del-btn"><i class="fas fa-trash"></i></button>
+          </div>`;
+        }).join('')
+      : '<div class="empty-state">Sin boletas vendidas aún</div>';
+  }
+}
+
+function openBoletaModal(zonaId) {
+  const match = getNextMatch();
+  if (!match) { showToast('No hay partido próximo','error'); return; }
+  const cfg = getEstadioConfig();
+
+  // Llenar select zonas
+  const sel = document.getElementById('bolZona');
+  sel.innerHTML = cfg.zonas.map(z=>`<option value="${z.id}">${z.nombre} — $${formatNum(z.precio)}</option>`).join('');
+  if (zonaId) sel.value = zonaId;
+
+  document.getElementById('bolNombre').value='';
+  document.getElementById('bolDocumento').value='';
+  document.getElementById('bolCantidad').value=1;
+  document.getElementById('bolContacto').value='';
+
+  // Info del partido
+  document.getElementById('boletaMatchInfo').innerHTML=`
+    <div class="boleta-match-card">
+      <i class="fas fa-futbol text-blue-400"></i>
+      <div>
+        <div class="font-bold text-white">EMBAJADORES FC vs ${match.rival}</div>
+        <div class="text-xs text-gray-400">${formatDate(match.fecha)} ${match.hora?'· '+match.hora:''} ${match.lugar?'· '+match.lugar:''}</div>
+      </div>
+    </div>`;
+
+  updateBoletaTotal();
+  openModal('boletaModal');
+}
+
+function updateBoletaTotal() {
+  const cfg    = getEstadioConfig();
+  const zonaId = document.getElementById('bolZona').value;
+  const zona   = cfg.zonas.find(z=>z.id===zonaId);
+  const qty    = Math.max(1, Number(document.getElementById('bolCantidad').value)||1);
+  if (!zona) return;
+  const total = zona.precio * qty;
+  document.getElementById('boletaTotalBox').innerHTML=`
+    <div class="boleta-total-row">
+      <span>${zona.nombre} × ${qty}</span>
+      <span class="boleta-total-val">$${formatNum(total)}</span>
+    </div>`;
+}
+
+function confirmarCompraBoleta() {
+  const nombre = document.getElementById('bolNombre').value.trim();
+  if (!nombre) { showToast('El nombre del comprador es obligatorio','error'); return; }
+  const match  = getNextMatch();
+  const cfg    = getEstadioConfig();
+  const zonaId = document.getElementById('bolZona').value;
+  const zona   = cfg.zonas.find(z=>z.id===zonaId);
+  const qty    = Math.max(1, Number(document.getElementById('bolCantidad').value)||1);
+  const total  = zona.precio * qty;
+
+  // Verificar disponibilidad
+  const matchKey = match.fecha+'_'+match.rival;
+  const boletas  = getBoletas();
+  const vendidas = boletas.filter(b=>b.matchId===matchKey&&b.zona===zonaId).reduce((a,b)=>a+Number(b.cantidad),0);
+  if (vendidas + qty > zona.aforo) {
+    showToast(`Solo quedan ${zona.aforo-vendidas} boletas en ${zona.nombre}`,'error'); return;
+  }
+
+  const boleta = {
+    id: uid(),
+    matchId:    matchKey,
+    matchRival: match.rival,
+    nombre,
+    documento:  document.getElementById('bolDocumento').value,
+    contacto:   document.getElementById('bolContacto').value,
+    zona:       zonaId,
+    cantidad:   qty,
+    total,
+    fecha:      new Date().toISOString().split('T')[0],
+    hora_compra:new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})
+  };
+  boletas.push(boleta);
+  S.set('boletas', boletas);
+
+  // Registrar ingreso automático
+  addAutoMovimiento('ingreso', total, `Venta Boletas ${zona.nombre} — vs ${match.rival} (${qty} und.)`, nombre);
+
+  showToast(`✓ ${qty} boleta(s) de ${zona.nombre} comprada(s) por $${formatNum(total)}`);
+  closeModal('boletaModal');
+  renderEstadio();
+}
+
+function deleteBoleta(id) {
+  if (!confirm('¿Anular esta boleta?')) return;
+  S.set('boletas', getBoletas().filter(b=>b.id!==id));
+  renderEstadio();
+}
+
+function exportBoletasPDF() {
+  const boletas = getBoletas();
+  const cfg = getEstadioConfig();
+  const match = getNextMatch();
+  const total = boletas.reduce((a,b)=>a+Number(b.total),0);
+  const w = window.open('','_blank');
+  w.document.write(`<html><head><title>Boletas — Embajadores FC</title>
+  <style>body{font-family:Arial,sans-serif;padding:20px;color:#111}h2{color:#003399}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #ccc;padding:8px;text-align:left}th{background:#1e3a5f;color:white}.total{font-weight:bold;background:#eef}</style></head>
+  <body><h2>EMBAJADORES FC — Boletas Vendidas</h2>
+  <p>Estadio: <strong>${cfg.nombre}</strong> ${match?'| Partido: vs '+match.rival:''} | Generado: ${new Date().toLocaleDateString('es-CO')}</p>
+  <table><thead><tr><th>Comprador</th><th>Documento</th><th>Zona</th><th>Cant.</th><th>Partido</th><th>Fecha</th><th>Total</th></tr></thead>
+  <tbody>${boletas.map(b=>{const z=cfg.zonas.find(x=>x.id===b.zona);return`<tr><td>${b.nombre}</td><td>${b.documento||'—'}</td><td>${z?z.nombre:'—'}</td><td>${b.cantidad}</td><td>vs ${b.matchRival||'—'}</td><td>${b.fecha}</td><td>$${Number(b.total).toLocaleString('es-CO')}</td></tr>`;}).join('')}
+  <tr class="total"><td colspan="6"><strong>TOTAL RECAUDADO</strong></td><td><strong>$${total.toLocaleString('es-CO')}</strong></td></tr>
+  </tbody></table></body></html>`);
+  w.document.close(); w.print();
+}
+
+/* ── Configurar estadio ── */
+let zonasConfigTemp = [];
+
+function openEstadioConfigModal() {
+  if (!['admin','tesorero'].includes(currentRole)) return;
+  const cfg = getEstadioConfig();
+  document.getElementById('estNombre').value    = cfg.nombre;
+  document.getElementById('estCapacidad').value = cfg.capacidad;
+  document.getElementById('estDireccion').value = cfg.direccion||'';
+  zonasConfigTemp = JSON.parse(JSON.stringify(cfg.zonas));
+  renderZonasConfig();
+  openModal('estadioConfigModal');
+}
+
+function renderZonasConfig() {
+  document.getElementById('zonasConfig').innerHTML = zonasConfigTemp.map((z,i)=>`
+    <div class="zona-config-row">
+      <input type="text"   class="form-input" placeholder="Nombre zona" value="${z.nombre}" oninput="zonasConfigTemp[${i}].nombre=this.value" style="flex:2"/>
+      <input type="number" class="form-input" placeholder="Precio $"   value="${z.precio}" oninput="zonasConfigTemp[${i}].precio=Number(this.value)" style="flex:1"/>
+      <input type="number" class="form-input" placeholder="Aforo"      value="${z.aforo}"  oninput="zonasConfigTemp[${i}].aforo=Number(this.value)"  style="flex:1"/>
+      <input type="color"  value="${z.color}" oninput="zonasConfigTemp[${i}].color=this.value" style="width:38px;height:38px;border:none;border-radius:8px;cursor:pointer;background:none"/>
+      <button onclick="removeZonaConfig(${i})" class="del-btn"><i class="fas fa-trash"></i></button>
+    </div>`).join('');
+}
+
+function addZonaConfig() {
+  zonasConfigTemp.push({ id:'z'+uid().slice(0,6), nombre:'Nueva Zona', precio:20000, aforo:500, color:'#3b82f6' });
+  renderZonasConfig();
+}
+
+function removeZonaConfig(i) {
+  zonasConfigTemp.splice(i,1);
+  renderZonasConfig();
+}
+
+function saveEstadioConfig() {
+  const nombre = document.getElementById('estNombre').value.trim();
+  if (!nombre) { showToast('El nombre del estadio es obligatorio','error'); return; }
+  const cfg = {
+    nombre,
+    capacidad: Number(document.getElementById('estCapacidad').value)||5000,
+    direccion: document.getElementById('estDireccion').value,
+    zonas: zonasConfigTemp.filter(z=>z.nombre.trim())
+  };
+  S.set('estadioConfig', cfg);
+  showToast('Estadio configurado ✓');
+  closeModal('estadioConfigModal');
+  renderEstadio();
+}
+
+/* ══════════════════════════════════════════════════
+   SINCRONIZAR CONTRASEÑAS AL INICIAR
+══════════════════════════════════════════════════ */
+syncPasswords();
+
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+
+// Buffer temporal para el logo antes de guardarlo
+let pendingLogoBase64 = null;
+
+/**
+ * Carga el logo guardado en localStorage y lo aplica
+ * en el login y en el sidebar. Se llama al arrancar la app
+ * y justo al cargar la página (para el login).
+ */
+function loadLogo() {
+  const saved = localStorage.getItem('emb_clubLogo');
+
+  // — Login shield —
+  const loginIcon = document.getElementById('loginShieldIcon');
+  const loginImg  = document.getElementById('loginShieldImg');
+  if (saved) {
+    loginIcon.classList.add('hidden');
+    loginImg.src = saved;
+    loginImg.classList.remove('hidden');
+  } else {
+    loginIcon.classList.remove('hidden');
+    loginImg.classList.add('hidden');
+  }
+
+  // — Sidebar logo —
+  const sideIcon = document.getElementById('sidebarLogoIcon');
+  const sideImg  = document.getElementById('sidebarLogoImg');
+  if (saved) {
+    sideIcon.classList.add('hidden');
+    sideImg.src = saved;
+    sideImg.classList.remove('hidden');
+  } else {
+    sideIcon.classList.remove('hidden');
+    sideImg.classList.add('hidden');
+  }
+}
+
+/**
+ * Abre el modal de logo. Solo el admin puede editar;
+ * los demás roles solo ven el logo actual sin poder cambiarlo.
+ */
+function openLogoModal() {
+  const saved = localStorage.getItem('emb_clubLogo');
+  pendingLogoBase64 = null;
+
+  // Resetear preview
+  const previewIcon = document.getElementById('logoPreviewIcon');
+  const previewImg  = document.getElementById('logoPreviewImg');
+  if (saved) {
+    previewIcon.classList.add('hidden');
+    previewImg.src = saved;
+    previewImg.classList.remove('hidden');
+  } else {
+    previewIcon.classList.remove('hidden');
+    previewImg.classList.add('hidden');
+  }
+
+  // Habilitar/deshabilitar edición según rol
+  const isAdmin = currentRole === 'admin';
+  document.getElementById('logoDropZone').style.display     = isAdmin ? '' : 'none';
+  document.getElementById('btnSaveLogo').style.display      = isAdmin ? '' : 'none';
+  document.querySelector('.logo-modal-actions .btn-secondary').style.display = isAdmin ? '' : 'none';
+  document.getElementById('btnSaveLogo').disabled = true;
+
+  openModal('logoModal');
+}
+
+/**
+ * Maneja el archivo seleccionado desde el input de archivo.
+ */
+function handleLogoFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  readLogoFile(file);
+  // Limpiar input para que se pueda seleccionar el mismo archivo otra vez
+  input.value = '';
+}
+
+/**
+ * Maneja el evento de arrastrar y soltar imagen.
+ */
+function handleLogoDrop(event) {
+  event.preventDefault();
+  document.getElementById('logoDropZone').classList.remove('drag-over');
+  const file = event.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) {
+    showToast('Debes soltar un archivo de imagen', 'error');
+    return;
+  }
+  readLogoFile(file);
+}
+
+/**
+ * Lee un archivo de imagen y muestra el preview temporal.
+ */
+function readLogoFile(file) {
+  if (!file.type.startsWith('image/')) {
+    showToast('Solo se permiten imágenes', 'error');
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('La imagen no debe superar 2 MB', 'warning');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    pendingLogoBase64 = e.target.result;
+    // Mostrar preview en el modal
+    document.getElementById('logoPreviewIcon').classList.add('hidden');
+    const img = document.getElementById('logoPreviewImg');
+    img.src = pendingLogoBase64;
+    img.classList.remove('hidden');
+    // Habilitar botón guardar
+    document.getElementById('btnSaveLogo').disabled = false;
+    showToast('Imagen lista — haz clic en Guardar Logo', 'info');
+  };
+  reader.readAsDataURL(file);
+}
+
+/**
+ * Guarda el logo pendiente en localStorage y actualiza toda la UI.
+ */
+function saveLogo() {
+  if (!pendingLogoBase64) return;
+  try {
+    localStorage.setItem('emb_clubLogo', pendingLogoBase64);
+  } catch(e) {
+    showToast('No hay suficiente espacio para guardar la imagen. Prueba con una imagen más pequeña.', 'error');
+    return;
+  }
+  loadLogo();
+  pendingLogoBase64 = null;
+  document.getElementById('btnSaveLogo').disabled = true;
+  showToast('Logo guardado correctamente ✓');
+  closeModal('logoModal');
+}
+
+/**
+ * Restaura el logo por defecto (elimina el guardado).
+ */
+function resetLogo() {
+  if (!confirm('¿Restaurar el logo por defecto?')) return;
+  localStorage.removeItem('emb_clubLogo');
+  pendingLogoBase64 = null;
+  loadLogo();
+  // Resetear preview en modal
+  document.getElementById('logoPreviewIcon').classList.remove('hidden');
+  const img = document.getElementById('logoPreviewImg');
+  img.src = '';
+  img.classList.add('hidden');
+  document.getElementById('btnSaveLogo').disabled = true;
+  showToast('Logo restaurado al diseño original');
+}
+
+// Cargar logo en cuanto el DOM está listo (aplica en login screen antes del login)
+document.addEventListener('DOMContentLoaded', loadLogo);
+
+function formatNum(n) { return Number(n||0).toLocaleString('es-CO'); }
+function formatDate(d) {
+  if (!d) return '—';
+  const dt=new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric'});
+}
+</script>
+</body>
+</html>
